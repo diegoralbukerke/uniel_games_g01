@@ -380,6 +380,54 @@ for i = -2, 2 do
 	ball(Vector3.new(-100 - s * 0.45, FLOOR - s * 0.25, i * 40), Vector3.new(s, s * 0.8, s), rgb(110, 160, 95), Enum.Material.Grass)
 	ball(Vector3.new(NB * BL + s * 0.45, FLOOR - s * 0.25, i * 40), Vector3.new(s, s * 0.9, s), rgb(45, 30, 90), Enum.Material.Slate)
 end
+-- Cordilheira contínua em volta de todo o mapa (duas camadas, sem buracos)
+local ridgeStyle = {
+	Meadow = { rgb(90, 160, 80), Enum.Material.Grass },
+	Desert = { rgb(215, 175, 110), Enum.Material.Sand },
+	Jungle = { rgb(35, 100, 45), Enum.Material.Grass },
+	Swamp = { rgb(70, 80, 50), Enum.Material.Mud },
+	Ice = { rgb(200, 220, 240), Enum.Material.Glacier, true },
+	Crystal = { rgb(110, 80, 150), Enum.Material.Slate },
+	Volcano = { rgb(55, 40, 40), Enum.Material.Basalt },
+	Storm = { rgb(70, 75, 95), Enum.Material.Slate },
+	Abyss = { rgb(25, 20, 35), Enum.Material.Basalt },
+	Celestial = { rgb(245, 240, 225), Enum.Material.Marble },
+	Cosmic = { rgb(45, 30, 90), Enum.Material.Slate },
+}
+local BASE_STYLE = { rgb(110, 160, 95), Enum.Material.Grass }
+local function styleAt(x)
+	if x < 0 then
+		return BASE_STYLE
+	end
+	local b = math.clamp(math.floor(x / BL) + 1, 1, NB)
+	return ridgeStyle[C.Biomes[b].name] or BASE_STYLE
+end
+local function peak(pos, s, hMul, style)
+	ball(Vector3.new(pos.X, FLOOR - s * 0.2, pos.Z), Vector3.new(s, s * hMul, s), style[1], style[2])
+	if style[3] and hMul > 1 then
+		ball(Vector3.new(pos.X, FLOOR - s * 0.2 + s * hMul * 0.38, pos.Z), Vector3.new(s * 0.4, s * hMul * 0.25, s * 0.4),
+			rgb(250, 252, 255), Enum.Material.Snow)
+	end
+end
+local X0, X1 = -100, NB * BL
+local Z1 = W / 2
+-- Laterais
+for x = X0 - 20, X1 + 20, 28 do
+	for _, side in ipairs({ -1, 1 }) do
+		local st = styleAt(x)
+		peak(Vector3.new(x + rng:NextNumber(-6, 6), 0, side * (Z1 + 28)), rng:NextNumber(45, 60), 0.9, st)
+		peak(Vector3.new(x + 14 + rng:NextNumber(-6, 6), 0, side * (Z1 + 65)), rng:NextNumber(80, 115), 1.3, st)
+	end
+end
+-- Atrás das bases e no fim do mapa
+for z = -Z1 - 40, Z1 + 40, 28 do
+	peak(Vector3.new(X0 - 28, 0, z + rng:NextNumber(-6, 6)), rng:NextNumber(45, 60), 0.9, BASE_STYLE)
+	peak(Vector3.new(X0 - 65, 0, z + 14 + rng:NextNumber(-6, 6)), rng:NextNumber(80, 115), 1.3, BASE_STYLE)
+	local endStyle = styleAt(X1 - 1)
+	peak(Vector3.new(X1 + 28, 0, z + rng:NextNumber(-6, 6)), rng:NextNumber(45, 60), 0.9, endStyle)
+	peak(Vector3.new(X1 + 65, 0, z + 14 + rng:NextNumber(-6, 6)), rng:NextNumber(80, 115), 1.3, endStyle)
+end
+
 -- Postes de luz entre as bases
 for i = 0, C.PLOT_COUNT do
 	local z = -90 + i * 30
