@@ -260,7 +260,7 @@ for b, biome in ipairs(C.Biomes) do
 	})
 	table.insert(nests, { biome = b, pos = Vector3.new(nx, 2, 0), egg = nil })
 
-	local home = Vector3.new(x0 + BL / 2 + 10, 5.5, 8)
+	local home = Vector3.new(x0 + BL / 2 + 22, 5.5, 22)
 	local g = makePart({
 		Name = "Guardian" .. b,
 		Size = Vector3.new(7, 9, 7),
@@ -700,6 +700,15 @@ RunService.Heartbeat:Connect(function(dt)
 				end
 			end
 		end
+		local chasing = troot ~= nil
+		if chasing ~= g.chasing then
+			g.chasing = chasing
+			g.wakeAt = os.clock() + (chasing and C.GUARD_WAKE_TIME or 0)
+			g.label.Text = chasing and "😡 GUARDIÃO" or "💤 GUARDIÃO"
+		end
+		if troot and os.clock() < (g.wakeAt or 0) then
+			target, troot = nil, nil
+		end
 		local goal = troot and Vector3.new(troot.Position.X, pos.Y, troot.Position.Z) or g.home
 		local delta = goal - pos
 		local dist = delta.Magnitude
@@ -707,11 +716,6 @@ RunService.Heartbeat:Connect(function(dt)
 			local step = math.min(dist, g.speed * dt * (troot and 1 or 0.6))
 			local np = pos + delta.Unit * step
 			g.part.CFrame = CFrame.lookAt(np, np + Vector3.new(delta.X, 0, delta.Z))
-		end
-		local chasing = troot ~= nil
-		if chasing ~= g.chasing then
-			g.chasing = chasing
-			g.label.Text = chasing and "😡 GUARDIÃO" or "💤 GUARDIÃO"
 		end
 		if target and best < 5.5 then
 			caught(target, session[target], troot, g.part)

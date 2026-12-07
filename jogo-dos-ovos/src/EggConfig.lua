@@ -42,6 +42,9 @@ C.TreadTiers = {             -- um visual novo a cada 10 níveis
 C.BAT_RANGE = 8
 C.BAT_COOLDOWN = 1.5
 
+-- Guardião: dorme longe do ninho e leva um tempo para acordar após o roubo
+C.GUARD_WAKE_TIME = 1.5
+
 C.Rarities = {
 	Common    = Color3.fromRGB(220, 220, 220),
 	Uncommon  = Color3.fromRGB(90, 210, 110),

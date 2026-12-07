@@ -10,7 +10,7 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 - [x] Visual da esteira muda a cada 10 níveis (10 materiais)
 - [x] Velocidade como atributo salvo; velocidade de andar em escala logarítmica
 - [x] Guardiões rebalanceados e placa de velocidade recomendada por fase
-- [x] Guardião dormindo (💤) que acorda (😡) ao perseguir
+- [x] Guardião dormindo (💤) longe do ninho, acorda (😡) 1,5 s após o roubo
 - [x] Modo lento
 
 ## Sprint 2 — Mecânicas do original
