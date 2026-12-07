@@ -251,11 +251,12 @@ end
 local function mountains(x0, color, mat, snowCap)
 	for _, side in ipairs({ -1, 1 }) do
 		for i = 0, 2 do
-			local s = rng:NextNumber(55, 80)
-			local pos = Vector3.new(x0 + 20 + i * 40, FLOOR - s * 0.25, side * (W / 2 + s * 0.45))
-			ball(pos, Vector3.new(s, s * rng:NextNumber(0.7, 1), s), color, mat)
+			local s = rng:NextNumber(40, 55)
+			local h = s * rng:NextNumber(0.3, 0.45)
+			local pos = Vector3.new(x0 + 20 + i * 40, FLOOR - h * 0.2, side * (W / 2 + s * 0.4))
+			ball(pos, Vector3.new(s, h, s), color, mat)
 			if snowCap then
-				ball(pos + Vector3.new(0, s * 0.3, 0), Vector3.new(s * 0.45, s * 0.3, s * 0.45), rgb(250, 252, 255), Enum.Material.Snow)
+				ball(pos + Vector3.new(0, h * 0.25, 0), Vector3.new(s * 0.4, h * 0.35, s * 0.4), rgb(250, 252, 255), Enum.Material.Snow)
 			end
 		end
 	end
@@ -371,14 +372,14 @@ end
 -- Montanhas atrás das bases e no fim do mapa
 for _, side in ipairs({ -1, 1 }) do
 	for i = 0, 1 do
-		local s = rng:NextNumber(60, 80)
-		ball(Vector3.new(-80 + i * 50, FLOOR - s * 0.25, side * (W / 2 + s * 0.45)), Vector3.new(s, s * 0.8, s), rgb(120, 170, 100), Enum.Material.Grass)
+		local s = rng:NextNumber(45, 60)
+		ball(Vector3.new(-80 + i * 50, FLOOR - 3, side * (W / 2 + s * 0.4)), Vector3.new(s, s * 0.35, s), rgb(120, 170, 100), Enum.Material.Grass)
 	end
 end
 for i = -2, 2 do
-	local s = rng:NextNumber(70, 95)
-	ball(Vector3.new(-100 - s * 0.45, FLOOR - s * 0.25, i * 40), Vector3.new(s, s * 0.8, s), rgb(110, 160, 95), Enum.Material.Grass)
-	ball(Vector3.new(NB * BL + s * 0.45, FLOOR - s * 0.25, i * 40), Vector3.new(s, s * 0.9, s), rgb(45, 30, 90), Enum.Material.Slate)
+	local s = rng:NextNumber(45, 60)
+	ball(Vector3.new(-100 - s * 0.4, FLOOR - 3, i * 40), Vector3.new(s, s * 0.35, s), rgb(110, 160, 95), Enum.Material.Grass)
+	ball(Vector3.new(NB * BL + s * 0.4, FLOOR - 3, i * 40), Vector3.new(s, s * 0.35, s), rgb(45, 30, 90), Enum.Material.Slate)
 end
 -- Cordilheira contínua em volta de todo o mapa (duas camadas, sem buracos)
 local ridgeStyle = {
@@ -394,7 +395,7 @@ local ridgeStyle = {
 	Celestial = { rgb(245, 240, 225), Enum.Material.Marble },
 	Cosmic = { rgb(45, 30, 90), Enum.Material.Slate },
 }
-local BASE_STYLE = { rgb(110, 160, 95), Enum.Material.Grass }
+local BASE_STYLE = { rgb(110, 160, 95), Enum.Material.Grass, true }
 local function styleAt(x)
 	if x < 0 then
 		return BASE_STYLE
@@ -402,30 +403,38 @@ local function styleAt(x)
 	local b = math.clamp(math.floor(x / BL) + 1, 1, NB)
 	return ridgeStyle[C.Biomes[b].name] or BASE_STYLE
 end
-local function peak(pos, s, hMul, style)
-	ball(Vector3.new(pos.X, FLOOR - s * 0.2, pos.Z), Vector3.new(s, s * hMul, s), style[1], style[2])
-	if style[3] and hMul > 1 then
-		ball(Vector3.new(pos.X, FLOOR - s * 0.2 + s * hMul * 0.38, pos.Z), Vector3.new(s * 0.4, s * hMul * 0.25, s * 0.4),
-			rgb(250, 252, 255), Enum.Material.Snow)
+-- size = largura, h = altura; o topo fica ~0.3*h acima do chão
+local function peak(pos, size, h, style, snow)
+	ball(Vector3.new(pos.X, FLOOR - h * 0.2, pos.Z), Vector3.new(size, h, size), style[1], style[2])
+	if snow and style[3] then
+		ball(Vector3.new(pos.X, FLOOR + h * 0.17, pos.Z), Vector3.new(size * 0.35, h * 0.3, size * 0.35), rgb(250, 252, 255), Enum.Material.Snow)
 	end
 end
 local X0, X1 = -100, NB * BL
 local Z1 = W / 2
--- Laterais
-for x = X0 - 20, X1 + 20, 28 do
+-- Laterais: morros baixos colados à borda + montanhas distantes no horizonte
+for x = X0 - 20, X1 + 20, 30 do
 	for _, side in ipairs({ -1, 1 }) do
 		local st = styleAt(x)
-		peak(Vector3.new(x + rng:NextNumber(-6, 6), 0, side * (Z1 + 28)), rng:NextNumber(45, 60), 0.9, st)
-		peak(Vector3.new(x + 14 + rng:NextNumber(-6, 6), 0, side * (Z1 + 65)), rng:NextNumber(80, 115), 1.3, st)
+		local s = rng:NextNumber(40, 55)
+		peak(Vector3.new(x + rng:NextNumber(-6, 6), 0, side * (Z1 + s * 0.4)), s, s * rng:NextNumber(0.3, 0.45), st)
+		if rng:NextNumber() < 0.6 then
+			local m = rng:NextNumber(90, 140)
+			peak(Vector3.new(x + rng:NextNumber(-15, 15), 0, side * (Z1 + 170 + rng:NextNumber(0, 60))), m, m * rng:NextNumber(0.45, 0.7), st, true)
+		end
 	end
 end
 -- Atrás das bases e no fim do mapa
-for z = -Z1 - 40, Z1 + 40, 28 do
-	peak(Vector3.new(X0 - 28, 0, z + rng:NextNumber(-6, 6)), rng:NextNumber(45, 60), 0.9, BASE_STYLE)
-	peak(Vector3.new(X0 - 65, 0, z + 14 + rng:NextNumber(-6, 6)), rng:NextNumber(80, 115), 1.3, BASE_STYLE)
-	local endStyle = styleAt(X1 - 1)
-	peak(Vector3.new(X1 + 28, 0, z + rng:NextNumber(-6, 6)), rng:NextNumber(45, 60), 0.9, endStyle)
-	peak(Vector3.new(X1 + 65, 0, z + 14 + rng:NextNumber(-6, 6)), rng:NextNumber(80, 115), 1.3, endStyle)
+local endStyle = styleAt(X1 - 1)
+for z = -Z1 - 40, Z1 + 40, 30 do
+	local s = rng:NextNumber(40, 55)
+	peak(Vector3.new(X0 - s * 0.4, 0, z + rng:NextNumber(-6, 6)), s, s * rng:NextNumber(0.3, 0.45), BASE_STYLE)
+	peak(Vector3.new(X1 + s * 0.4, 0, z + rng:NextNumber(-6, 6)), s, s * rng:NextNumber(0.3, 0.45), endStyle)
+	if rng:NextNumber() < 0.6 then
+		local m = rng:NextNumber(90, 140)
+		peak(Vector3.new(X0 - 170 - rng:NextNumber(0, 60), 0, z), m, m * rng:NextNumber(0.45, 0.7), BASE_STYLE, true)
+		peak(Vector3.new(X1 + 170 + rng:NextNumber(0, 60), 0, z), m, m * rng:NextNumber(0.45, 0.7), endStyle, true)
+	end
 end
 
 -- Postes de luz entre as bases
