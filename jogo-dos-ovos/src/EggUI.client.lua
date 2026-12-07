@@ -49,7 +49,7 @@ local banner = label(gui, {
 	Position = UDim2.new(0.29, 0, 0, 8),
 	BackgroundTransparency = 0.15,
 	BackgroundColor3 = Color3.fromRGB(60, 40, 110),
-	Text = "🥚 Roube ovos e leve para a sua base!",
+	Text = "🥚 Steal eggs and bring them to your base!",
 })
 corner(banner, 12)
 
@@ -132,13 +132,13 @@ local function button(text, color, order)
 end
 
 local speedB = button("", Color3.fromRGB(40, 150, 220), 1)
-local slowB = button("🐢 Modo lento: OFF", Color3.fromRGB(90, 110, 90), 5)
-local lockB = button("🔒 Trancar base", Color3.fromRGB(200, 60, 60), 2)
-local moneyB = button("💰 2x Dinheiro", Color3.fromRGB(220, 170, 20), 3)
-local hatchB = button("🐣 Chocar 2x", Color3.fromRGB(120, 90, 200), 4)
+local slowB = button("🐢 Slow mode: OFF", Color3.fromRGB(90, 110, 90), 5)
+local lockB = button("🔒 Lock base", Color3.fromRGB(200, 60, 60), 2)
+local moneyB = button("💰 2x Money", Color3.fromRGB(220, 170, 20), 3)
+local hatchB = button("🐣 2x Hatch", Color3.fromRGB(120, 90, 200), 4)
 moneyB.Visible = C.GamePasses.DoubleMoney ~= 0
 hatchB.Visible = C.GamePasses.FastHatch ~= 0
-local weaponsB = button("⚔️ Armas", Color3.fromRGB(150, 80, 40), 6)
+local weaponsB = button("⚔️ Weapons", Color3.fromRGB(150, 80, 40), 6)
 
 -- Menu de armas
 local wPanel = Instance.new("Frame")
@@ -153,7 +153,7 @@ label(wPanel, {
 	Size = UDim2.new(1, -50, 0, 34),
 	Position = UDim2.new(0, 12, 0, 6),
 	TextXAlignment = Enum.TextXAlignment.Left,
-	Text = "⚔️ Armas — lute com o guardião",
+	Text = "⚔️ Weapons — fight the guardian",
 })
 local closeW = Instance.new("TextButton")
 closeW.Size = UDim2.new(0, 34, 0, 34)
@@ -197,7 +197,7 @@ for i, w in ipairs(C.Weapons) do
 		Size = UDim2.new(0.6, -24, 1, -8),
 		Position = UDim2.new(0, 22, 0, 4),
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = ("%s\n💥 %s de dano"):format(w.name, fmt(w.damage)),
+		Text = ("%s\n💥 %s damage"):format(w.name, fmt(w.damage)),
 	})
 	local b = Instance.new("TextButton")
 	b.Size = UDim2.new(0.38, 0, 1, -10)
@@ -226,10 +226,10 @@ local function updateWeapons()
 	for i, w in ipairs(C.Weapons) do
 		local b = wRows[i]
 		if w.id == eq then
-			b.Text = "✅ Equipada"
+			b.Text = "✅ Equipped"
 			b.BackgroundColor3 = Color3.fromRGB(60, 160, 80)
 		elseif table.find(owned, w.id) then
-			b.Text = "Equipar"
+			b.Text = "Equip"
 			b.BackgroundColor3 = Color3.fromRGB(70, 120, 200)
 		else
 			b.Text = "💰 $" .. fmt(w.price)
@@ -248,16 +248,16 @@ local function update()
 	moneyL.Text = "💰 $" .. fmt(player:GetAttribute("Money"))
 	incomeL.Text = "📈 $" .. fmt(player:GetAttribute("Income")) .. "/s"
 	local lvl = player:GetAttribute("TreadLvl") or 1
-	speedL.Text = "⚡ Velocidade " .. fmt(player:GetAttribute("Speed"))
+	speedL.Text = "⚡ Speed " .. fmt(player:GetAttribute("Speed"))
 	local carry = player:GetAttribute("Carrying") or ""
-	carryL.Text = carry ~= "" and ("🥚 " .. carry) or "🥚 Sem ovo"
+	carryL.Text = carry ~= "" and ("🥚 " .. carry) or "🥚 No egg"
 	if lvl >= C.TREAD_MAX_LEVEL then
-		speedB.Text = "🏃 Esteira MÁX"
+		speedB.Text = "🏃 Treadmill MAX"
 	else
-		speedB.Text = ("🏃 Esteira Nv %d (+%s/passo)\n💰 $%s"):format(lvl + 1, fmt(C.TreadGain(lvl + 1)), fmt(C.TreadCost(lvl)))
+		speedB.Text = ("🏃 Treadmill Lv %d (+%s/step)\n💰 $%s"):format(lvl + 1, fmt(C.TreadGain(lvl + 1)), fmt(C.TreadCost(lvl)))
 	end
 	local slow = player:GetAttribute("Slow") == true
-	slowB.Text = slow and "🐢 Modo lento: ON" or "🐢 Modo lento: OFF"
+	slowB.Text = slow and "🐢 Slow mode: ON" or "🐢 Slow mode: OFF"
 	slowB.BackgroundColor3 = slow and Color3.fromRGB(60, 170, 90) or Color3.fromRGB(90, 110, 90)
 end
 player.AttributeChanged:Connect(function()
@@ -273,11 +273,11 @@ task.spawn(function()
 		local lockedUntil = player:GetAttribute("LockedUntil") or 0
 		local cd = player:GetAttribute("LockCooldown") or 0
 		if lockedUntil > t then
-			lockB.Text = ("🔒 Trancada %ds"):format(math.ceil(lockedUntil - t))
+			lockB.Text = ("🔒 Locked %ds"):format(math.ceil(lockedUntil - t))
 		elseif cd > t then
-			lockB.Text = ("🔒 Recarga %ds"):format(math.ceil(cd - t))
+			lockB.Text = ("🔒 Cooldown %ds"):format(math.ceil(cd - t))
 		else
-			lockB.Text = "🔒 Trancar base"
+			lockB.Text = "🔒 Lock base"
 		end
 		task.wait(0.5)
 	end
@@ -303,7 +303,7 @@ exitB.BackgroundColor3 = Color3.fromRGB(200, 70, 40)
 exitB.Font = Enum.Font.GothamBold
 exitB.TextScaled = true
 exitB.TextColor3 = Color3.new(1, 1, 1)
-exitB.Text = "⬆️ Sair da esteira (pular)"
+exitB.Text = "⬆️ Leave treadmill (jump)"
 exitB.Visible = false
 exitB.Parent = gui
 corner(exitB, 12)
@@ -352,7 +352,7 @@ RunService:BindToRenderStep("EggTreadRun", Enum.RenderPriority.Input.Value + 1, 
 			exitB.Visible = true
 			local p = Vector3.new(belt.Position.X, root.Position.Y, belt.Position.Z)
 			root.CFrame = CFrame.lookAt(p, p + Vector3.new(1, 0, 0))
-			showToast("🏃 Correndo na esteira! Pule para sair.")
+			showToast("🏃 Running on the treadmill! Jump to leave.")
 		end
 	elseif not on then
 		stopRun(false)
@@ -394,7 +394,7 @@ end)
 
 StateEvent.OnClientEvent:Connect(function(state, t)
 	if state == "reset" then
-		banner.Text = ("🥚 Reset de todos os ovos em %d:%02d"):format(t // 60, t % 60)
+		banner.Text = ("🥚 All eggs reset in %d:%02d"):format(t // 60, t % 60)
 		banner.BackgroundColor3 = t <= 10 and Color3.fromRGB(200, 60, 40) or Color3.fromRGB(60, 40, 110)
 	end
 end)

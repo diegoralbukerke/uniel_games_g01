@@ -163,7 +163,7 @@ for i = 1, C.PLOT_COUNT do
 		Transparency = 1,
 		CanCollide = false,
 	})
-	local signLabel = addLabel(signPart, "Base livre", Color3.new(1, 1, 1), 18, 3, 0, 250)
+	local signLabel = addLabel(signPart, "Free base", Color3.new(1, 1, 1), 18, 3, 0, 250)
 	local barrier = makePart({
 		Name = "Lock" .. i,
 		Size = Vector3.new(PLOT_SX, 12, PLOT_SZ),
@@ -247,7 +247,7 @@ for b, biome in ipairs(C.Biomes) do
 		Transparency = 1,
 		CanCollide = false,
 	})
-	addLabel(sign, ("%s\nVelocidade recomendada: %s"):format(string.upper(biome.name), C.Format(C.RecommendedSpeed(biome.guardSpeed))),
+	addLabel(sign, ("%s\nRecommended speed: %s"):format(string.upper(biome.name), C.Format(C.RecommendedSpeed(biome.guardSpeed))),
 		Color3.new(1, 1, 1), 34, 8, 0, 400)
 
 	-- Um único ninho por fase, no centro do bioma
@@ -274,7 +274,7 @@ for b, biome in ipairs(C.Biomes) do
 	face.Texture = "rbxasset://textures/face.png"
 	face.Face = Enum.NormalId.Front
 	face.Parent = g
-	local gLabel = addLabel(g, "💤 GUARDIÃO", Color3.fromRGB(255, 90, 90), 10, 2, 6.5, 200)
+	local gLabel = addLabel(g, "💤 GUARDIAN", Color3.fromRGB(255, 90, 90), 10, 2, 6.5, 200)
 	-- Barra de vida (aparece quando o guardião leva dano)
 	local hpGui = Instance.new("BillboardGui")
 	hpGui.Size = UDim2.new(8, 0, 0.7, 0)
@@ -440,7 +440,7 @@ local function updateTread(plot, s)
 	for _, p in ipairs(plot.treadParts) do
 		p.Color = tier.color
 	end
-	plot.treadLabel.Text = ("Esteira de %s • Nv %d\n+%s/passo"):format(tier.name, lvl, C.Format(C.TreadGain(lvl)))
+	plot.treadLabel.Text = ("%s Treadmill • Lv %d\n+%s/step"):format(tier.name, lvl, C.Format(C.TreadGain(lvl)))
 end
 
 for _, p in ipairs(plots) do
@@ -485,7 +485,7 @@ local function dropGround(t, size, pos)
 	local h = 3.2 * size
 	local p = makeEgg(t, size, CFrame.new(pos.X, 1 + h / 2, pos.Z), eggsFolder)
 	eggLabel(p, t, size)
-	local prompt = addPrompt(p, "Pegar ovo", C.Eggs[t].name, 0.2)
+	local prompt = addPrompt(p, "Pick up egg", C.Eggs[t].name, 0.2)
 	local taken = false
 	prompt.Triggered:Connect(function(plr)
 		local s = session[plr]
@@ -493,7 +493,7 @@ local function dropGround(t, size, pos)
 			return
 		end
 		if s.carry then
-			notify(plr, "Você já está carregando um ovo!")
+			notify(plr, "You are already carrying an egg!")
 			return
 		end
 		taken = true
@@ -519,14 +519,14 @@ spawnNestEgg = function(nest, t, size)
 	local p = makeEgg(t, size, CFrame.new(nest.pos + Vector3.new(0, h / 2, 0)), eggsFolder)
 	eggLabel(p, t, size)
 	nest.egg = p
-	local prompt = addPrompt(p, "Roubar ovo", C.Eggs[t].name, 0.3)
+	local prompt = addPrompt(p, "Steal egg", C.Eggs[t].name, 0.3)
 	prompt.Triggered:Connect(function(plr)
 		local s = session[plr]
 		if not s or nest.egg ~= p then
 			return
 		end
 		if s.carry then
-			notify(plr, "Você já está carregando um ovo!")
+			notify(plr, "You are already carrying an egg!")
 			return
 		end
 		local _, hum = getRoot(plr)
@@ -536,7 +536,7 @@ spawnNestEgg = function(nest, t, size)
 		nest.egg = nil
 		p:Destroy()
 		setCarry(plr, s, { t = t, s = size, biome = nest.biome, nest = nest })
-		notify(plr, "🥚 Ovo roubado! Corra para a sua base!")
+		notify(plr, "🥚 Egg stolen! Run to your base!")
 		task.delay(C.NEST_RESPAWN, function()
 			if not nest.egg then
 				spawnNestEgg(nest)
@@ -585,15 +585,15 @@ local function stealFromPen(thief, owner, it)
 		return
 	end
 	if thief == owner then
-		notify(thief, "Esse ovo ainda está chocando.")
+		notify(thief, "This egg is still hatching.")
 		return
 	end
 	if os2.lockedUntil > now() then
-		notify(thief, "🔒 Essa base está trancada!")
+		notify(thief, "🔒 This base is locked!")
 		return
 	end
 	if ts.carry then
-		notify(thief, "Você já está carregando um ovo!")
+		notify(thief, "You are already carrying an egg!")
 		return
 	end
 	local idx = table.find(os2.items, it)
@@ -604,14 +604,14 @@ local function stealFromPen(thief, owner, it)
 	destroyItemVisual(it)
 	setCarry(thief, ts, { t = it.t, s = it.s })
 	refresh(owner)
-	notify(owner, "🚨 " .. thief.DisplayName .. " roubou um ovo da sua base!")
-	notify(thief, "🥚 Ovo roubado! Leve para a sua base!")
+	notify(owner, "🚨 " .. thief.DisplayName .. " stole an egg from your base!")
+	notify(thief, "🥚 Egg stolen! Take it to your base!")
 end
 
 local function sellPet(seller, owner, it)
 	local s = session[owner]
 	if seller ~= owner then
-		notify(seller, "Esse pet não é seu.")
+		notify(seller, "This pet is not yours.")
 		return
 	end
 	if not s or it.r > 0 then
@@ -626,7 +626,7 @@ local function sellPet(seller, owner, it)
 	local value = C.PetIncome(it.t, it.s) * C.SELL_MULT
 	s.data.Money += value
 	refresh(owner)
-	notify(owner, ("💰 Vendeu %s por $%s"):format(C.Eggs[it.t].name, C.Format(value)))
+	notify(owner, ("💰 Sold %s for $%s"):format(C.Eggs[it.t].name, C.Format(value)))
 end
 
 createItemVisual = function(plr, s, it)
@@ -643,7 +643,7 @@ createItemVisual = function(plr, s, it)
 		local p = makeEgg(it.t, it.s, CFrame.new(pos + Vector3.new(0, 0.1 + h / 2, 0)), penFolder)
 		it.part = p
 		it.label = addLabel(p, "", color, 8, 2.6, h / 2 + 1.6, 70)
-		local prompt = addPrompt(p, "Roubar ovo", info.name, 1.5)
+		local prompt = addPrompt(p, "Steal egg", info.name, 1.5)
 		prompt.Triggered:Connect(function(thief)
 			stealFromPen(thief, plr, it)
 		end)
@@ -667,7 +667,7 @@ createItemVisual = function(plr, s, it)
 		it.label = addLabel(p, ("%s\n💰 %s/s"):format(info.name, C.Format(C.PetIncome(it.t, it.s))),
 			color, 8, 2.6, d / 2 + 1.6, 70)
 		local value = C.PetIncome(it.t, it.s) * C.SELL_MULT
-		local prompt = addPrompt(p, ("Vender ($%s)"):format(C.Format(value)), info.name, 0.6)
+		local prompt = addPrompt(p, ("Sell ($%s)"):format(C.Format(value)), info.name, 0.6)
 		prompt.Triggered:Connect(function(seller)
 			sellPet(seller, plr, it)
 		end)
@@ -679,7 +679,7 @@ local function deliver(plr, s)
 	if not slot then
 		if os.clock() - s.lastFull > 3 then
 			s.lastFull = os.clock()
-			notify(plr, "🏠 Base cheia! Venda um pet para abrir espaço.")
+			notify(plr, "🏠 Base full! Sell a pet to make room.")
 		end
 		return
 	end
@@ -689,7 +689,7 @@ local function deliver(plr, s)
 	clearCarry(s)
 	createItemVisual(plr, s, it)
 	refresh(plr)
-	notify(plr, "🥚 Ovo guardado! Chocando...")
+	notify(plr, "🥚 Egg stored! Hatching...")
 end
 
 ---------------------------------------------------------------- Guardiões
@@ -706,7 +706,7 @@ local function caught(plr, s, root, gpart)
 	end
 	root.AssemblyLinearVelocity = away.Unit * 80 + Vector3.new(0, 40, 0)
 	refresh(plr)
-	notify(plr, "👹 O guardião pegou o ovo de volta!")
+	notify(plr, "👹 The guardian took the egg back!")
 end
 
 local GUARD_COLOR = Color3.fromRGB(190, 45, 45)
@@ -722,7 +722,7 @@ local function reviveGuardian(g)
 	g.aggroTarget = nil
 	g.chasing = false
 	g.part.Color = GUARD_COLOR
-	g.label.Text = "💤 GUARDIÃO"
+	g.label.Text = "💤 GUARDIAN"
 	setGuardHp(g, g.maxHp)
 end
 
@@ -731,14 +731,14 @@ local function defeatGuardian(g, killer)
 	g.aggroTarget = nil
 	g.chasing = false
 	g.part.Color = Color3.fromRGB(120, 120, 120)
-	g.label.Text = "😵 DERROTADO"
+	g.label.Text = "😵 DEFEATED"
 	g.hpGui.Enabled = false
 	local s = session[killer]
 	if s then
 		local prize = g.reward * moneyMult(s)
 		s.data.Money += prize
 		refresh(killer)
-		notify(killer, ("🏆 Guardião derrotado! +$%s — pegue o ovo com calma!"):format(C.Format(prize)))
+		notify(killer, ("🏆 Guardian defeated! +$%s — grab the egg!"):format(C.Format(prize)))
 	end
 end
 
@@ -785,7 +785,7 @@ RunService.Heartbeat:Connect(function(dt)
 		if chasing ~= g.chasing then
 			g.chasing = chasing
 			g.wakeAt = t + ((chasing and not fighting) and C.GUARD_WAKE_TIME or 0)
-			g.label.Text = chasing and "😡 GUARDIÃO" or "💤 GUARDIÃO"
+			g.label.Text = chasing and "😡 GUARDIAN" or "💤 GUARDIAN"
 		end
 		if troot and t < (g.wakeAt or 0) then
 			target, troot = nil, nil
@@ -840,8 +840,8 @@ local function onBat(plr)
 						clearCarry(os2)
 						refresh(other)
 						dropGround(c.t, c.s, r2.Position)
-						notify(other, "💥 Você levou uma tacada e derrubou o ovo!")
-						notify(plr, "💥 Tacada! O ovo caiu no chão — pegue!")
+						notify(other, "💥 You got hit and dropped the egg!")
+						notify(plr, "💥 Hit! The egg fell — grab it!")
 					end
 				end
 			end
@@ -851,14 +851,14 @@ end
 
 local function giveBat(plr)
 	local backpack = plr:FindFirstChildOfClass("Backpack")
-	if not backpack or backpack:FindFirstChild("Taco") then
+	if not backpack or backpack:FindFirstChild("Bat") then
 		return
 	end
 	local tool = Instance.new("Tool")
-	tool.Name = "Taco"
+	tool.Name = "Bat"
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
-	tool.ToolTip = "Bata em quem carrega um ovo"
+	tool.ToolTip = "Hit players carrying an egg"
 	local h = Instance.new("Part")
 	h.Name = "Handle"
 	h.Size = Vector3.new(0.5, 0.5, 4.5)
@@ -931,7 +931,7 @@ local function giveSword(plr)
 	tool:SetAttribute("Sword", true)
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
-	tool.ToolTip = ("Lute com o guardião (%s de dano)"):format(C.Format(w.damage))
+	tool.ToolTip = ("Fight the guardian (%s damage)"):format(C.Format(w.damage))
 	tool.GripPos = Vector3.new(0, 0, -1.6)
 	local h = Instance.new("Part")
 	h.Name = "Handle"
@@ -1018,10 +1018,10 @@ local function onPlayerAdded(plr)
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
 	local moneyValue = Instance.new("IntValue")
-	moneyValue.Name = "Dinheiro"
+	moneyValue.Name = "Money"
 	moneyValue.Parent = ls
 	local speedValue = Instance.new("IntValue")
-	speedValue.Name = "Velocidade"
+	speedValue.Name = "Speed"
 	speedValue.Parent = ls
 	ls.Parent = plr
 
@@ -1051,7 +1051,7 @@ local function onPlayerAdded(plr)
 
 	if plot then
 		plot.owner = plr
-		plot.signLabel.Text = "🏠 Base de " .. plr.DisplayName
+		plot.signLabel.Text = "🏠 Base of " .. plr.DisplayName
 		updateTread(plot, s)
 		for _, saved in ipairs(data.Items) do
 			local slot = freeSlot(s)
@@ -1095,7 +1095,7 @@ local function onPlayerAdded(plr)
 		task.spawn(onCharacter, plr.Character)
 	end
 	if not plot then
-		notify(plr, "Todas as bases estão ocupadas neste servidor.")
+		notify(plr, "All bases on this server are taken.")
 	end
 end
 
@@ -1119,7 +1119,7 @@ Players.PlayerRemoving:Connect(function(plr)
 	end
 	if s.plot then
 		s.plot.owner = nil
-		s.plot.signLabel.Text = "Base livre"
+		s.plot.signLabel.Text = "Free base"
 		updateTread(s.plot, nil)
 		s.plot.barrier.Transparency = 1
 	end
@@ -1144,7 +1144,7 @@ task.spawn(function()
 					it.r = math.max(0, it.r - step)
 					if it.r == 0 then
 						createItemVisual(plr, s, it)
-						notify(plr, "🐣 Nasceu: " .. C.Eggs[it.t].name .. "!")
+						notify(plr, "🐣 Hatched: " .. C.Eggs[it.t].name .. "!")
 					else
 						updateItemLabel(it)
 					end
@@ -1183,7 +1183,7 @@ task.spawn(function()
 			spawnNestEgg(nest)
 		end
 		for plr in pairs(session) do
-			notify(plr, "🥚 TODOS OS OVOS FORAM RESETADOS! Corra para os ninhos!")
+			notify(plr, "🥚 ALL EGGS RESET! Run to the nests!")
 		end
 	end
 end)
@@ -1203,52 +1203,52 @@ BuyWeapon.OnServerInvoke = function(plr, id)
 	local s = session[plr]
 	local w = C.Weapon(id)
 	if not s or not w then
-		return false, "Arma inválida"
+		return false, "Invalid weapon"
 	end
 	if table.find(s.data.Weapons, id) then
-		return false, "Você já tem essa arma"
+		return false, "You already own this weapon"
 	end
 	if s.data.Money < w.price then
-		return false, "💰 Falta $" .. C.Format(w.price - s.data.Money)
+		return false, "💰 You need $" .. C.Format(w.price - s.data.Money)
 	end
 	s.data.Money -= w.price
 	table.insert(s.data.Weapons, id)
 	s.data.Equipped = id
 	giveSword(plr)
 	refresh(plr)
-	return true, "⚔️ Você comprou a " .. w.name .. "!"
+	return true, "⚔️ You bought the " .. w.name .. "!"
 end
 
 EquipWeapon.OnServerInvoke = function(plr, id)
 	local s = session[plr]
 	local w = C.Weapon(id)
 	if not s or not w or not table.find(s.data.Weapons, id) then
-		return false, "Você não tem essa arma"
+		return false, "You don't own this weapon"
 	end
 	s.data.Equipped = id
 	giveSword(plr)
 	refresh(plr)
-	return true, "⚔️ Equipada: " .. w.name
+	return true, "⚔️ Equipped: " .. w.name
 end
 
 UpgradeTread.OnServerInvoke = function(plr)
 	local s = session[plr]
 	if not s or not s.plot then
-		return false, "Você não tem base"
+		return false, "You have no base"
 	end
 	local lvl = s.data.TreadLvl
 	if lvl >= C.TREAD_MAX_LEVEL then
-		return false, "Esteira no nível máximo!"
+		return false, "Treadmill at max level!"
 	end
 	local cost = C.TreadCost(lvl)
 	if s.data.Money < cost then
-		return false, "Dinheiro insuficiente"
+		return false, "Not enough money"
 	end
 	s.data.Money -= cost
 	s.data.TreadLvl = lvl + 1
 	updateTread(s.plot, s)
 	refresh(plr)
-	return true, ("🏃 Esteira nível %d: +%s por passo!"):format(lvl + 1, C.Format(C.TreadGain(lvl + 1)))
+	return true, ("🏃 Treadmill level %d: +%s per step!"):format(lvl + 1, C.Format(C.TreadGain(lvl + 1)))
 end
 
 TreadStep.OnServerEvent:Connect(function(plr)
@@ -1281,14 +1281,14 @@ end)
 LockBase.OnServerInvoke = function(plr)
 	local s = session[plr]
 	if not s or not s.plot then
-		return false, "Você não tem base"
+		return false, "You have no base"
 	end
 	local t = now()
 	if s.lockedUntil > t then
-		return false, "A base já está trancada"
+		return false, "Your base is already locked"
 	end
 	if s.lockCooldown > t then
-		return false, ("Aguarde %ds"):format(math.ceil(s.lockCooldown - t))
+		return false, ("Wait %ds"):format(math.ceil(s.lockCooldown - t))
 	end
 	s.lockedUntil = t + C.LOCK_TIME
 	s.lockCooldown = t + C.LOCK_COOLDOWN
@@ -1300,7 +1300,7 @@ LockBase.OnServerInvoke = function(plr)
 		end
 	end)
 	refresh(plr)
-	return true, "🔒 Base trancada por " .. C.LOCK_TIME .. "s"
+	return true, "🔒 Base locked for " .. C.LOCK_TIME .. "s"
 end
 
 MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(plr, passId, purchased)
@@ -1314,5 +1314,5 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(plr, passId, 
 		s.passHatch = true
 	end
 	refresh(plr)
-	notify(plr, "✅ Obrigado pela compra!")
+	notify(plr, "✅ Thanks for your purchase!")
 end)

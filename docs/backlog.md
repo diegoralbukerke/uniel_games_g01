@@ -22,6 +22,11 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 - [x] Menu ⚔️ Armas: 11 espadas (uma por fase, Madeira grátis até Cósmica), comprar e equipar, salvas nos dados; lista com rolagem
 - [x] 11 fases com 11 chefes: Prado, Deserto, Selva, Pântano, Gelo, Cristal, Vulcão, Tempestade, Abismo, Celestial, Cósmico (33 tipos de ovo/pet)
 
+## Sprint 1.6 — Inglês e cenário (feito em 07/12/2026)
+
+- [x] Jogo todo em inglês (textos, fases, pets, espadas)
+- [x] Cenário leve para celular: iluminação, atmosfera, montanhas no horizonte e enfeites temáticos por fase (~670 peças sem colisão)
+
 ## Sprint 2 — Mecânicas do original
 
 - [ ] Teleporte para a base no reset
