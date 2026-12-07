@@ -45,6 +45,38 @@ C.BAT_COOLDOWN = 1.5
 -- Guardião: dorme longe do ninho e leva um tempo para acordar após o roubo
 C.GUARD_WAKE_TIME = 1.5
 
+-- Batalha: o guardião tem vida. Derrotado, fica atordoado e o ovo fica livre.
+C.GUARD_HIT_INTERVAL = 1.5 -- segundos entre os golpes do guardião
+C.GUARD_AGGRO_TIME = 8     -- segundos que ele persegue quem o atacou
+C.GUARD_DEFEAT_TIME = 25   -- segundos atordoado após derrotado
+C.GuardStats = { -- vida, dano por golpe e recompensa por bioma
+	{ hp = 100,   damage = 8,  reward = 100 },
+	{ hp = 350,   damage = 12, reward = 1000 },
+	{ hp = 1200,  damage = 16, reward = 8000 },
+	{ hp = 4000,  damage = 22, reward = 60000 },
+	{ hp = 15000, damage = 30, reward = 400000 },
+}
+
+-- Armas (só se luta com armas). A primeira é grátis.
+C.SWORD_COOLDOWN = 0.5
+C.SWORD_RANGE = 10
+C.Weapons = {
+	{ id = "Wood",    name = "Espada de Madeira",  damage = 10,   price = 0,       color = Color3.fromRGB(170, 120, 70),  material = Enum.Material.Wood },
+	{ id = "Stone",   name = "Espada de Pedra",    damage = 35,   price = 500,     color = Color3.fromRGB(130, 130, 130), material = Enum.Material.Slate },
+	{ id = "Iron",    name = "Espada de Ferro",    damage = 120,  price = 5000,    color = Color3.fromRGB(200, 205, 215), material = Enum.Material.Metal },
+	{ id = "Gold",    name = "Espada de Ouro",     damage = 400,  price = 50000,   color = Color3.fromRGB(255, 200, 40),  material = Enum.Material.Metal },
+	{ id = "Diamond", name = "Espada de Diamante", damage = 1500, price = 500000,  color = Color3.fromRGB(120, 230, 255), material = Enum.Material.Glass },
+	{ id = "Cosmic",  name = "Espada Cósmica",     damage = 5000, price = 5000000, color = Color3.fromRGB(160, 70, 255),  material = Enum.Material.Neon },
+}
+function C.Weapon(id)
+	for _, w in ipairs(C.Weapons) do
+		if w.id == id then
+			return w
+		end
+	end
+	return nil
+end
+
 C.Rarities = {
 	Common    = Color3.fromRGB(220, 220, 220),
 	Uncommon  = Color3.fromRGB(90, 210, 110),

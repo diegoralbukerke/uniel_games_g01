@@ -1,4 +1,4 @@
-# Backlog — Jogo de Roubar Ovos (v2)
+# Backlog — Jogo de Roubar Ovos (v3)
 
 Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj9
 
@@ -12,6 +12,14 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 - [x] Guardiões rebalanceados e placa de velocidade recomendada por fase
 - [x] Guardião dormindo (💤) longe do ninho, acorda (😡) 1,5 s após o roubo
 - [x] Modo lento
+
+## Sprint 1.5 — Esteira automática e batalha (feito em 07/12/2026, testado no Studio)
+
+- [x] Esteira automática: ao subir na lona o personagem corre sozinho e a velocidade sobe; pular (ou o botão "Sair da esteira") sai
+- [x] Dois jeitos de jogar: correr com o ovo ou derrotar o guardião
+- [x] Guardião com vida, barra de vida e dano; persegue quem o atacou por 8 s
+- [x] Guardião derrotado fica atordoado 25 s (cinza) e dá recompensa; o ovo fica livre
+- [x] Menu ⚔️ Armas: 6 espadas (Madeira grátis, Pedra, Ferro, Ouro, Diamante, Cósmica), comprar e equipar, salvas nos dados
 
 ## Sprint 2 — Mecânicas do original
 

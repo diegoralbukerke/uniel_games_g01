@@ -2,6 +2,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local C = require(ReplicatedStorage:WaitForChild("EggConfig"))
 local remotes = ReplicatedStorage:WaitForChild("EggRemotes")
@@ -11,6 +13,8 @@ local SetSlow = remotes:WaitForChild("SetSlow")
 local LockBase = remotes:WaitForChild("LockBase")
 local Notify = remotes:WaitForChild("Notify")
 local StateEvent = remotes:WaitForChild("State")
+local BuyWeapon = remotes:WaitForChild("BuyWeapon")
+local EquipWeapon = remotes:WaitForChild("EquipWeapon")
 
 local player = Players.LocalPlayer
 local fmt = C.Format
@@ -134,6 +138,107 @@ local moneyB = button("💰 2x Dinheiro", Color3.fromRGB(220, 170, 20), 3)
 local hatchB = button("🐣 Chocar 2x", Color3.fromRGB(120, 90, 200), 4)
 moneyB.Visible = C.GamePasses.DoubleMoney ~= 0
 hatchB.Visible = C.GamePasses.FastHatch ~= 0
+local weaponsB = button("⚔️ Armas", Color3.fromRGB(150, 80, 40), 6)
+
+-- Menu de armas
+local wPanel = Instance.new("Frame")
+wPanel.Size = UDim2.new(0, 360, 0, 330)
+wPanel.Position = UDim2.new(0.5, -180, 0.5, -190)
+wPanel.BackgroundColor3 = Color3.fromRGB(35, 25, 20)
+wPanel.BackgroundTransparency = 0.1
+wPanel.Visible = false
+wPanel.Parent = gui
+corner(wPanel, 14)
+label(wPanel, {
+	Size = UDim2.new(1, -50, 0, 34),
+	Position = UDim2.new(0, 12, 0, 6),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = "⚔️ Armas — lute com o guardião",
+})
+local closeW = Instance.new("TextButton")
+closeW.Size = UDim2.new(0, 34, 0, 34)
+closeW.Position = UDim2.new(1, -40, 0, 6)
+closeW.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+closeW.Font = Enum.Font.GothamBold
+closeW.TextScaled = true
+closeW.TextColor3 = Color3.new(1, 1, 1)
+closeW.Text = "X"
+closeW.Parent = wPanel
+corner(closeW, 8)
+local wList = Instance.new("Frame")
+wList.Size = UDim2.new(1, -20, 1, -50)
+wList.Position = UDim2.new(0, 10, 0, 44)
+wList.BackgroundTransparency = 1
+wList.Parent = wPanel
+local wLayout = Instance.new("UIListLayout")
+wLayout.Padding = UDim.new(0, 5)
+wLayout.SortOrder = Enum.SortOrder.LayoutOrder
+wLayout.Parent = wList
+
+local wRows = {}
+for i, w in ipairs(C.Weapons) do
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, 0, 0, 42)
+	row.BackgroundColor3 = Color3.fromRGB(60, 45, 35)
+	row.LayoutOrder = i
+	row.Parent = wList
+	corner(row, 8)
+	local sw = Instance.new("Frame")
+	sw.Size = UDim2.new(0, 10, 1, -12)
+	sw.Position = UDim2.new(0, 6, 0, 6)
+	sw.BackgroundColor3 = w.color
+	sw.Parent = row
+	corner(sw, 4)
+	label(row, {
+		Size = UDim2.new(0.6, -24, 1, -8),
+		Position = UDim2.new(0, 22, 0, 4),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = ("%s\n💥 %s de dano"):format(w.name, fmt(w.damage)),
+	})
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0.38, 0, 1, -10)
+	b.Position = UDim2.new(0.6, 0, 0, 5)
+	b.Font = Enum.Font.GothamBold
+	b.TextScaled = true
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Parent = row
+	corner(b, 8)
+	b.MouseButton1Click:Connect(function()
+		local owned = table.find(string.split(player:GetAttribute("Weapons") or "", ","), w.id)
+		local _, msg
+		if owned then
+			_, msg = EquipWeapon:InvokeServer(w.id)
+		else
+			_, msg = BuyWeapon:InvokeServer(w.id)
+		end
+		showToast(msg)
+	end)
+	wRows[i] = b
+end
+
+local function updateWeapons()
+	local owned = string.split(player:GetAttribute("Weapons") or "", ",")
+	local eq = player:GetAttribute("Equipped")
+	for i, w in ipairs(C.Weapons) do
+		local b = wRows[i]
+		if w.id == eq then
+			b.Text = "✅ Equipada"
+			b.BackgroundColor3 = Color3.fromRGB(60, 160, 80)
+		elseif table.find(owned, w.id) then
+			b.Text = "Equipar"
+			b.BackgroundColor3 = Color3.fromRGB(70, 120, 200)
+		else
+			b.Text = "💰 $" .. fmt(w.price)
+			b.BackgroundColor3 = Color3.fromRGB(200, 140, 30)
+		end
+	end
+end
+weaponsB.MouseButton1Click:Connect(function()
+	wPanel.Visible = not wPanel.Visible
+end)
+closeW.MouseButton1Click:Connect(function()
+	wPanel.Visible = false
+end)
 
 local function update()
 	moneyL.Text = "💰 $" .. fmt(player:GetAttribute("Money"))
@@ -151,8 +256,12 @@ local function update()
 	slowB.Text = slow and "🐢 Modo lento: ON" or "🐢 Modo lento: OFF"
 	slowB.BackgroundColor3 = slow and Color3.fromRGB(60, 170, 90) or Color3.fromRGB(90, 110, 90)
 end
-player.AttributeChanged:Connect(update)
+player.AttributeChanged:Connect(function()
+	update()
+	updateWeapons()
+end)
 update()
+updateWeapons()
 
 task.spawn(function()
 	while true do
@@ -178,20 +287,93 @@ slowB.MouseButton1Click:Connect(function()
 	SetSlow:FireServer(player:GetAttribute("Slow") ~= true)
 end)
 
--- Esteira: enquanto o jogador corre em cima da lona da própria base, conta passos
+-- Esteira automática: ao subir na lona da própria base, o personagem corre sozinho.
+-- Pular (ou o botão) sai da esteira.
+local autoRun = false
+local reenterAt = 0
+
+local exitB = Instance.new("TextButton")
+exitB.Size = UDim2.new(0, 260, 0, 50)
+exitB.Position = UDim2.new(0.5, -130, 1, -200)
+exitB.BackgroundColor3 = Color3.fromRGB(200, 70, 40)
+exitB.Font = Enum.Font.GothamBold
+exitB.TextScaled = true
+exitB.TextColor3 = Color3.new(1, 1, 1)
+exitB.Text = "⬆️ Sair da esteira (pular)"
+exitB.Visible = false
+exitB.Parent = gui
+corner(exitB, 12)
+
+local function myBelt()
+	local map = workspace:FindFirstChild("Map")
+	return map and map:FindFirstChild("Belt" .. tostring(player:GetAttribute("Plot") or 0))
+end
+
+local function onBelt(root, belt)
+	local rel = belt.CFrame:PointToObjectSpace(root.Position)
+	return math.abs(rel.X) <= belt.Size.X / 2 + 0.5 and math.abs(rel.Z) <= belt.Size.Z / 2 + 0.5 and rel.Y > 0 and rel.Y < 7
+end
+
+local function stopRun(jumpOff)
+	if not autoRun then
+		return
+	end
+	autoRun = false
+	exitB.Visible = false
+	reenterAt = os.clock() + 1.5
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local belt = myBelt()
+	if jumpOff and root and belt then
+		local p = belt.Position + Vector3.new(0, 3.5, -5)
+		root.CFrame = CFrame.lookAt(p, p + Vector3.new(1, 0, 0))
+		root.AssemblyLinearVelocity = Vector3.new(0, 25, 0)
+	end
+end
+
+-- Roda logo depois do controle padrão, assim o movimento automático prevalece
+RunService:BindToRenderStep("EggTreadRun", Enum.RenderPriority.Input.Value + 1, function()
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local belt = myBelt()
+	if not (root and hum and belt and hum.Health > 0) then
+		stopRun(false)
+		return
+	end
+	local on = onBelt(root, belt)
+	if not autoRun then
+		if on and os.clock() > reenterAt then
+			autoRun = true
+			exitB.Visible = true
+			local p = Vector3.new(belt.Position.X, root.Position.Y, belt.Position.Z)
+			root.CFrame = CFrame.lookAt(p, p + Vector3.new(1, 0, 0))
+			showToast("🏃 Correndo na esteira! Pule para sair.")
+		end
+	elseif not on then
+		stopRun(false)
+	else
+		hum:Move(Vector3.new(1, 0, 0), false)
+	end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+	stopRun(true)
+end)
+exitB.MouseButton1Click:Connect(function()
+	stopRun(true)
+end)
+player.CharacterAdded:Connect(function()
+	autoRun = false
+	exitB.Visible = false
+end)
+
+-- Cada passo na esteira dá velocidade (o servidor confere se está na lona)
 task.spawn(function()
 	while true do
 		task.wait(C.TREAD_STEP_INTERVAL)
-		local char = player.Character
-		local root = char and char:FindFirstChild("HumanoidRootPart")
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		local map = workspace:FindFirstChild("Map")
-		local belt = map and map:FindFirstChild("Belt" .. tostring(player:GetAttribute("Plot") or 0))
-		if root and hum and belt and hum.MoveDirection.Magnitude > 0.1 then
-			local rel = belt.CFrame:PointToObjectSpace(root.Position)
-			if math.abs(rel.X) <= belt.Size.X / 2 + 0.5 and math.abs(rel.Z) <= belt.Size.Z / 2 + 0.5 and rel.Y > 0 and rel.Y < 7 then
-				TreadStep:FireServer()
-			end
+		if autoRun then
+			TreadStep:FireServer()
 		end
 	end
 end)

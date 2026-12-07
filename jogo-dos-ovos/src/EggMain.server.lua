@@ -42,6 +42,8 @@ local SetSlow = remote("RemoteEvent", "SetSlow")
 local LockBase = remote("RemoteFunction", "LockBase")
 local Notify = remote("RemoteEvent", "Notify")
 local StateEvent = remote("RemoteEvent", "State")
+local BuyWeapon = remote("RemoteFunction", "BuyWeapon")
+local EquipWeapon = remote("RemoteFunction", "EquipWeapon")
 
 ---------------------------------------------------------------- Helpers
 for _, name in ipairs({ "Baseplate", "SpawnLocation" }) do
@@ -273,7 +275,30 @@ for b, biome in ipairs(C.Biomes) do
 	face.Face = Enum.NormalId.Front
 	face.Parent = g
 	local gLabel = addLabel(g, "💤 GUARDIÃO", Color3.fromRGB(255, 90, 90), 10, 2, 6.5, 200)
-	guardians[b] = { part = g, home = home, x0 = x0, speed = biome.guardSpeed, label = gLabel, chasing = false }
+	-- Barra de vida (aparece quando o guardião leva dano)
+	local hpGui = Instance.new("BillboardGui")
+	hpGui.Size = UDim2.new(8, 0, 0.7, 0)
+	hpGui.StudsOffset = Vector3.new(0, 5, 0)
+	hpGui.AlwaysOnTop = true
+	hpGui.MaxDistance = 150
+	hpGui.Enabled = false
+	hpGui.Parent = g
+	local hpBack = Instance.new("Frame")
+	hpBack.Size = UDim2.fromScale(1, 1)
+	hpBack.BackgroundColor3 = Color3.fromRGB(50, 0, 0)
+	hpBack.BorderSizePixel = 0
+	hpBack.Parent = hpGui
+	local hpFill = Instance.new("Frame")
+	hpFill.Size = UDim2.fromScale(1, 1)
+	hpFill.BackgroundColor3 = Color3.fromRGB(80, 220, 80)
+	hpFill.BorderSizePixel = 0
+	hpFill.Parent = hpBack
+	local st = C.GuardStats[b]
+	guardians[b] = {
+		part = g, home = home, x0 = x0, speed = biome.guardSpeed, label = gLabel, chasing = false,
+		hp = st.hp, maxHp = st.hp, damage = st.damage, reward = st.reward,
+		hpGui = hpGui, hpFill = hpFill, lastHit = 0,
+	}
 end
 
 ---------------------------------------------------------------- Ovos
@@ -374,6 +399,8 @@ local function refresh(plr)
 	plr:SetAttribute("LockedUntil", s.lockedUntil)
 	plr:SetAttribute("LockCooldown", s.lockCooldown)
 	plr:SetAttribute("PenCount", #s.items)
+	plr:SetAttribute("Weapons", table.concat(s.data.Weapons, ","))
+	plr:SetAttribute("Equipped", s.data.Equipped)
 end
 
 local function onBelt(s, root)
@@ -682,10 +709,51 @@ local function caught(plr, s, root, gpart)
 	notify(plr, "👹 O guardião pegou o ovo de volta!")
 end
 
+local GUARD_COLOR = Color3.fromRGB(190, 45, 45)
+
+local function setGuardHp(g, hp)
+	g.hp = math.clamp(hp, 0, g.maxHp)
+	g.hpFill.Size = UDim2.fromScale(g.hp / g.maxHp, 1)
+	g.hpGui.Enabled = g.hp < g.maxHp and not g.defeatedUntil
+end
+
+local function reviveGuardian(g)
+	g.defeatedUntil = nil
+	g.aggroTarget = nil
+	g.chasing = false
+	g.part.Color = GUARD_COLOR
+	g.label.Text = "💤 GUARDIÃO"
+	setGuardHp(g, g.maxHp)
+end
+
+local function defeatGuardian(g, killer)
+	g.defeatedUntil = os.clock() + C.GUARD_DEFEAT_TIME
+	g.aggroTarget = nil
+	g.chasing = false
+	g.part.Color = Color3.fromRGB(120, 120, 120)
+	g.label.Text = "😵 DERROTADO"
+	g.hpGui.Enabled = false
+	local s = session[killer]
+	if s then
+		local prize = g.reward * moneyMult(s)
+		s.data.Money += prize
+		refresh(killer)
+		notify(killer, ("🏆 Guardião derrotado! +$%s — pegue o ovo com calma!"):format(C.Format(prize)))
+	end
+end
+
 RunService.Heartbeat:Connect(function(dt)
+	local t = os.clock()
 	for b, g in ipairs(guardians) do
+		if g.defeatedUntil then
+			if t < g.defeatedUntil then
+				continue
+			end
+			reviveGuardian(g)
+		end
 		local pos = g.part.Position
-		local target, troot, best = nil, nil, math.huge
+		local target, troot, thum, best = nil, nil, nil, math.huge
+		-- 1) Prioridade: quem está levando o ovo deste bioma
 		for plr, s in pairs(session) do
 			if s.carry and s.carry.biome == b then
 				local root, hum = getRoot(plr)
@@ -694,19 +762,32 @@ RunService.Heartbeat:Connect(function(dt)
 					if rp.X > g.x0 - 40 and rp.X < g.x0 + BL + 40 then
 						local d = (Vector3.new(rp.X, pos.Y, rp.Z) - pos).Magnitude
 						if d < best then
-							best, target, troot = d, plr, root
+							best, target, troot, thum = d, plr, root, hum
 						end
 					end
 				end
 			end
 		end
+		-- 2) Senão, quem atacou o guardião (modo batalha)
+		local fighting = false
+		if not troot and g.aggroTarget then
+			local root, hum = getRoot(g.aggroTarget)
+			local ok = session[g.aggroTarget] and t < (g.aggroUntil or 0) and root and hum and hum.Health > 0
+				and root.Position.X > g.x0 - 5 and root.Position.X < g.x0 + BL + 5
+			if ok then
+				target, troot, thum, fighting = g.aggroTarget, root, hum, true
+				best = (Vector3.new(root.Position.X, pos.Y, root.Position.Z) - pos).Magnitude
+			else
+				g.aggroTarget = nil
+			end
+		end
 		local chasing = troot ~= nil
 		if chasing ~= g.chasing then
 			g.chasing = chasing
-			g.wakeAt = os.clock() + (chasing and C.GUARD_WAKE_TIME or 0)
+			g.wakeAt = t + ((chasing and not fighting) and C.GUARD_WAKE_TIME or 0)
 			g.label.Text = chasing and "😡 GUARDIÃO" or "💤 GUARDIÃO"
 		end
-		if troot and os.clock() < (g.wakeAt or 0) then
+		if troot and t < (g.wakeAt or 0) then
 			target, troot = nil, nil
 		end
 		local goal = troot and Vector3.new(troot.Position.X, pos.Y, troot.Position.Z) or g.home
@@ -718,7 +799,18 @@ RunService.Heartbeat:Connect(function(dt)
 			g.part.CFrame = CFrame.lookAt(np, np + Vector3.new(delta.X, 0, delta.Z))
 		end
 		if target and best < 5.5 then
-			caught(target, session[target], troot, g.part)
+			if fighting then
+				if t - g.lastHit >= C.GUARD_HIT_INTERVAL then
+					g.lastHit = t
+					thum:TakeDamage(g.damage)
+					local away = Vector3.new(troot.Position.X - pos.X, 0, troot.Position.Z - pos.Z)
+					if away.Magnitude > 0.1 then
+						troot.AssemblyLinearVelocity = away.Unit * 45 + Vector3.new(0, 20, 0)
+					end
+				end
+			else
+				caught(target, session[target], troot, g.part)
+			end
 		end
 	end
 end)
@@ -781,6 +873,93 @@ local function giveBat(plr)
 	tool.Parent = backpack
 end
 
+---------------------------------------------------------------- Espadas (batalha)
+local function onSword(plr, tool)
+	local s = session[plr]
+	if not s or os.clock() - (s.lastSword or 0) < C.SWORD_COOLDOWN then
+		return
+	end
+	s.lastSword = os.clock()
+	local anim = Instance.new("StringValue")
+	anim.Name = "toolanim"
+	anim.Value = "Slash"
+	anim.Parent = tool
+	local root = getRoot(plr)
+	if not root then
+		return
+	end
+	local w = C.Weapon(s.data.Equipped) or C.Weapons[1]
+	for _, g in ipairs(guardians) do
+		if not g.defeatedUntil then
+			local off = g.part.Position - root.Position
+			local flat = Vector3.new(off.X, 0, off.Z)
+			local m = flat.Magnitude
+			if m <= C.SWORD_RANGE and (m < 4 or root.CFrame.LookVector:Dot(flat.Unit) > 0.1) then
+				g.aggroTarget = plr
+				g.aggroUntil = os.clock() + C.GUARD_AGGRO_TIME
+				setGuardHp(g, g.hp - w.damage)
+				g.part.Color = Color3.new(1, 1, 1)
+				task.delay(0.1, function()
+					if not g.defeatedUntil then
+						g.part.Color = GUARD_COLOR
+					end
+				end)
+				if g.hp <= 0 then
+					defeatGuardian(g, plr)
+				end
+			end
+		end
+	end
+end
+
+local function giveSword(plr)
+	local s = session[plr]
+	local backpack = plr:FindFirstChildOfClass("Backpack")
+	if not s or not backpack then
+		return
+	end
+	for _, cont in ipairs({ backpack, plr.Character }) do
+		for _, ch in ipairs(cont:GetChildren()) do
+			if ch:IsA("Tool") and ch:GetAttribute("Sword") then
+				ch:Destroy()
+			end
+		end
+	end
+	local w = C.Weapon(s.data.Equipped) or C.Weapons[1]
+	local tool = Instance.new("Tool")
+	tool.Name = w.name
+	tool:SetAttribute("Sword", true)
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool.ToolTip = ("Lute com o guardião (%s de dano)"):format(C.Format(w.damage))
+	tool.GripPos = Vector3.new(0, 0, -1.6)
+	local h = Instance.new("Part")
+	h.Name = "Handle"
+	h.Size = Vector3.new(0.3, 0.9, 4.5)
+	h.Material = w.material
+	h.Color = w.color
+	h.CanCollide = false
+	h.Massless = true
+	h.Parent = tool
+	local guard = Instance.new("Part")
+	guard.Name = "Guard"
+	guard.Size = Vector3.new(0.4, 2, 0.4)
+	guard.Color = Color3.fromRGB(90, 60, 30)
+	guard.Material = Enum.Material.Wood
+	guard.CanCollide = false
+	guard.Massless = true
+	guard.CFrame = h.CFrame * CFrame.new(0, 0, -1.3)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = h
+	weld.Part1 = guard
+	weld.Parent = guard
+	guard.Parent = tool
+	tool.Activated:Connect(function()
+		onSword(plr, tool)
+	end)
+	tool.Parent = backpack
+end
+
 ---------------------------------------------------------------- Salvamento
 local function loadData(plr)
 	local ok, result = pcall(function()
@@ -791,6 +970,13 @@ local function loadData(plr)
 	data.Speed = data.Speed or 0
 	data.TreadLvl = data.TreadLvl or 1
 	data.Items = data.Items or {}
+	data.Weapons = data.Weapons or {}
+	if not table.find(data.Weapons, "Wood") then
+		table.insert(data.Weapons, 1, "Wood")
+	end
+	if not (data.Equipped and table.find(data.Weapons, data.Equipped)) then
+		data.Equipped = "Wood"
+	end
 	if not ok then
 		warn("Dados não carregados (publique o jogo e ative o acesso às APIs):", result)
 	end
@@ -884,6 +1070,7 @@ local function onPlayerAdded(plr)
 		local root = char:WaitForChild("HumanoidRootPart")
 		applySpeed(plr)
 		giveBat(plr)
+		giveSword(plr)
 		refresh(plr)
 		if s.plot then
 			task.wait(0.1)
@@ -1012,6 +1199,38 @@ task.spawn(function()
 end)
 
 ---------------------------------------------------------------- Loja
+BuyWeapon.OnServerInvoke = function(plr, id)
+	local s = session[plr]
+	local w = C.Weapon(id)
+	if not s or not w then
+		return false, "Arma inválida"
+	end
+	if table.find(s.data.Weapons, id) then
+		return false, "Você já tem essa arma"
+	end
+	if s.data.Money < w.price then
+		return false, "💰 Falta $" .. C.Format(w.price - s.data.Money)
+	end
+	s.data.Money -= w.price
+	table.insert(s.data.Weapons, id)
+	s.data.Equipped = id
+	giveSword(plr)
+	refresh(plr)
+	return true, "⚔️ Você comprou a " .. w.name .. "!"
+end
+
+EquipWeapon.OnServerInvoke = function(plr, id)
+	local s = session[plr]
+	local w = C.Weapon(id)
+	if not s or not w or not table.find(s.data.Weapons, id) then
+		return false, "Você não tem essa arma"
+	end
+	s.data.Equipped = id
+	giveSword(plr)
+	refresh(plr)
+	return true, "⚔️ Equipada: " .. w.name
+end
+
 UpgradeTread.OnServerInvoke = function(plr)
 	local s = session[plr]
 	if not s or not s.plot then
