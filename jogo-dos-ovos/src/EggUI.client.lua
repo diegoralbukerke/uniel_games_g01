@@ -5,7 +5,9 @@ local MarketplaceService = game:GetService("MarketplaceService")
 
 local C = require(ReplicatedStorage:WaitForChild("EggConfig"))
 local remotes = ReplicatedStorage:WaitForChild("EggRemotes")
-local BuySpeed = remotes:WaitForChild("BuySpeed")
+local UpgradeTread = remotes:WaitForChild("UpgradeTread")
+local TreadStep = remotes:WaitForChild("TreadStep")
+local SetSlow = remotes:WaitForChild("SetSlow")
 local LockBase = remotes:WaitForChild("LockBase")
 local Notify = remotes:WaitForChild("Notify")
 local StateEvent = remotes:WaitForChild("State")
@@ -107,7 +109,7 @@ barList.Parent = bar
 
 local function button(text, color, order)
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(0.22, 0, 1, 0)
+	b.Size = UDim2.new(0.19, 0, 1, 0)
 	b.BackgroundColor3 = color
 	b.Font = Enum.Font.GothamBold
 	b.TextScaled = true
@@ -126,6 +128,7 @@ local function button(text, color, order)
 end
 
 local speedB = button("", Color3.fromRGB(40, 150, 220), 1)
+local slowB = button("🐢 Modo lento: OFF", Color3.fromRGB(90, 110, 90), 5)
 local lockB = button("🔒 Trancar base", Color3.fromRGB(200, 60, 60), 2)
 local moneyB = button("💰 2x Dinheiro", Color3.fromRGB(220, 170, 20), 3)
 local hatchB = button("🐣 Chocar 2x", Color3.fromRGB(120, 90, 200), 4)
@@ -135,15 +138,18 @@ hatchB.Visible = C.GamePasses.FastHatch ~= 0
 local function update()
 	moneyL.Text = "💰 $" .. fmt(player:GetAttribute("Money"))
 	incomeL.Text = "📈 $" .. fmt(player:GetAttribute("Income")) .. "/s"
-	local lvl = player:GetAttribute("SpeedLvl") or 0
-	speedL.Text = "⚡ Velocidade " .. C.SpeedValue(lvl)
+	local lvl = player:GetAttribute("TreadLvl") or 1
+	speedL.Text = "⚡ Velocidade " .. fmt(player:GetAttribute("Speed"))
 	local carry = player:GetAttribute("Carrying") or ""
 	carryL.Text = carry ~= "" and ("🥚 " .. carry) or "🥚 Sem ovo"
-	if lvl >= C.SPEED_MAX_LEVEL then
-		speedB.Text = "⚡ Velocidade MÁX"
+	if lvl >= C.TREAD_MAX_LEVEL then
+		speedB.Text = "🏃 Esteira MÁX"
 	else
-		speedB.Text = ("⚡ Velocidade %d\n💰 $%s"):format(C.SpeedValue(lvl + 1), fmt(C.SpeedCost(lvl)))
+		speedB.Text = ("🏃 Esteira Nv %d (+%s/passo)\n💰 $%s"):format(lvl + 1, fmt(C.TreadGain(lvl + 1)), fmt(C.TreadCost(lvl)))
 	end
+	local slow = player:GetAttribute("Slow") == true
+	slowB.Text = slow and "🐢 Modo lento: ON" or "🐢 Modo lento: OFF"
+	slowB.BackgroundColor3 = slow and Color3.fromRGB(60, 170, 90) or Color3.fromRGB(90, 110, 90)
 end
 player.AttributeChanged:Connect(update)
 update()
@@ -165,8 +171,29 @@ task.spawn(function()
 end)
 
 speedB.MouseButton1Click:Connect(function()
-	local _, msg = BuySpeed:InvokeServer()
+	local _, msg = UpgradeTread:InvokeServer()
 	showToast(msg)
+end)
+slowB.MouseButton1Click:Connect(function()
+	SetSlow:FireServer(player:GetAttribute("Slow") ~= true)
+end)
+
+-- Esteira: enquanto o jogador corre em cima da lona da própria base, conta passos
+task.spawn(function()
+	while true do
+		task.wait(C.TREAD_STEP_INTERVAL)
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local map = workspace:FindFirstChild("Map")
+		local belt = map and map:FindFirstChild("Belt" .. tostring(player:GetAttribute("Plot") or 0))
+		if root and hum and belt and hum.MoveDirection.Magnitude > 0.1 then
+			local rel = belt.CFrame:PointToObjectSpace(root.Position)
+			if math.abs(rel.X) <= belt.Size.X / 2 + 0.5 and math.abs(rel.Z) <= belt.Size.Z / 2 + 0.5 and rel.Y > 0 and rel.Y < 7 then
+				TreadStep:FireServer()
+			end
+		end
+	end
 end)
 lockB.MouseButton1Click:Connect(function()
 	local _, msg = LockBase:InvokeServer()

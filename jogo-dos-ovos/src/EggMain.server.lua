@@ -36,7 +36,9 @@ local function remote(class, name)
 	r.Parent = remotes
 	return r
 end
-local BuySpeed = remote("RemoteFunction", "BuySpeed")
+local UpgradeTread = remote("RemoteFunction", "UpgradeTread")
+local TreadStep = remote("RemoteEvent", "TreadStep")
+local SetSlow = remote("RemoteEvent", "SetSlow")
 local LockBase = remote("RemoteFunction", "LockBase")
 local Notify = remote("RemoteEvent", "Notify")
 local StateEvent = remote("RemoteEvent", "State")
@@ -185,7 +187,39 @@ for i = 1, C.PLOT_COUNT do
 			})
 		end
 	end
-	plots[i] = { index = i, z = z, owner = nil, signLabel = signLabel, barrier = barrier, slots = slots }
+	-- Esteira de academia (no corredor em frente à base): a lona empurra para trás e o jogador corre no lugar
+	local tz = z + 8
+	local belt = makePart({
+		Name = "Belt" .. i,
+		Size = Vector3.new(10, 0.6, 4),
+		Position = Vector3.new(-10, 1.3, tz),
+		Material = Enum.Material.Neon,
+		Color = Color3.fromRGB(30, 30, 35),
+	})
+	belt.AssemblyLinearVelocity = Vector3.new(-C.TREAD_BELT_SPEED, 0, 0)
+	local frameParts = {}
+	for _, side in ipairs({ -1, 1 }) do
+		table.insert(frameParts, makePart({
+			Name = "TreadRail",
+			Size = Vector3.new(10, 3, 0.6),
+			Position = Vector3.new(-10, 2.5, tz + side * 2.3),
+			Color = C.TreadTiers[1].color,
+			Material = Enum.Material.Metal,
+		}))
+	end
+	local console = makePart({
+		Name = "TreadConsole",
+		Size = Vector3.new(1, 5, 4.6),
+		Position = Vector3.new(-4.5, 3.5, tz),
+		Color = C.TreadTiers[1].color,
+		Material = Enum.Material.Metal,
+	})
+	table.insert(frameParts, console)
+	local treadLabel = addLabel(console, "", Color3.fromRGB(120, 255, 120), 10, 3, 4, 120)
+	plots[i] = {
+		index = i, z = z, owner = nil, signLabel = signLabel, barrier = barrier, slots = slots,
+		belt = belt, treadParts = frameParts, treadLabel = treadLabel,
+	}
 end
 
 local function insidePlot(plot, pos)
@@ -211,25 +245,22 @@ for b, biome in ipairs(C.Biomes) do
 		Transparency = 1,
 		CanCollide = false,
 	})
-	addLabel(sign, ("%s\nGuardião: velocidade %d"):format(string.upper(biome.name), biome.guardSpeed),
+	addLabel(sign, ("%s\nVelocidade recomendada: %s"):format(string.upper(biome.name), C.Format(C.RecommendedSpeed(biome.guardSpeed))),
 		Color3.new(1, 1, 1), 34, 8, 0, 400)
 
-	for n = 1, C.NESTS_PER_BIOME do
-		local col = (n - 1) % 3
-		local row = math.floor((n - 1) / 3)
-		local x, z = x0 + 25 + col * 35, (row == 0) and -50 or 50
-		makePart({
-			Name = "Nest",
-			Shape = Enum.PartType.Cylinder,
-			Size = Vector3.new(1, 7, 7),
-			CFrame = CFrame.new(x, 1.5, z) * CFrame.Angles(0, 0, math.rad(90)),
-			Material = Enum.Material.Wood,
-			Color = Color3.fromRGB(120, 85, 50),
-		})
-		table.insert(nests, { biome = b, pos = Vector3.new(x, 2, z), egg = nil })
-	end
+	-- Um único ninho por fase, no centro do bioma
+	local nx = x0 + BL / 2
+	makePart({
+		Name = "Nest",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(1, 8, 8),
+		CFrame = CFrame.new(nx, 1.5, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Material = Enum.Material.Wood,
+		Color = Color3.fromRGB(120, 85, 50),
+	})
+	table.insert(nests, { biome = b, pos = Vector3.new(nx, 2, 0), egg = nil })
 
-	local home = Vector3.new(x0 + BL / 2, 5.5, 0)
+	local home = Vector3.new(x0 + BL / 2 + 10, 5.5, 8)
 	local g = makePart({
 		Name = "Guardian" .. b,
 		Size = Vector3.new(7, 9, 7),
@@ -241,8 +272,8 @@ for b, biome in ipairs(C.Biomes) do
 	face.Texture = "rbxasset://textures/face.png"
 	face.Face = Enum.NormalId.Front
 	face.Parent = g
-	addLabel(g, "👹 GUARDIÃO", Color3.fromRGB(255, 90, 90), 10, 2, 6.5, 200)
-	guardians[b] = { part = g, home = home, x0 = x0, speed = biome.guardSpeed }
+	local gLabel = addLabel(g, "💤 GUARDIÃO", Color3.fromRGB(255, 90, 90), 10, 2, 6.5, 200)
+	guardians[b] = { part = g, home = home, x0 = x0, speed = biome.guardSpeed, label = gLabel, chasing = false }
 end
 
 ---------------------------------------------------------------- Ovos
@@ -332,22 +363,61 @@ local function refresh(plr)
 		return
 	end
 	s.moneyValue.Value = math.floor(s.data.Money)
-	s.speedValue.Value = C.SpeedValue(s.data.SpeedLvl)
+	s.speedValue.Value = math.floor(s.data.Speed)
 	plr:SetAttribute("Money", math.floor(s.data.Money))
 	plr:SetAttribute("Income", totalIncome(s))
-	plr:SetAttribute("SpeedLvl", s.data.SpeedLvl)
+	plr:SetAttribute("Speed", math.floor(s.data.Speed))
+	plr:SetAttribute("TreadLvl", s.data.TreadLvl)
+	plr:SetAttribute("Plot", s.plot and s.plot.index or 0)
+	plr:SetAttribute("Slow", s.slow == true)
 	plr:SetAttribute("Carrying", s.carry and ("%s x%.1f"):format(C.Eggs[s.carry.t].name, s.carry.s) or "")
 	plr:SetAttribute("LockedUntil", s.lockedUntil)
 	plr:SetAttribute("LockCooldown", s.lockCooldown)
 	plr:SetAttribute("PenCount", #s.items)
 end
 
+local function onBelt(s, root)
+	if not s.plot or not root then
+		return false
+	end
+	local rel = s.plot.belt.CFrame:PointToObjectSpace(root.Position)
+	local size = s.plot.belt.Size
+	return math.abs(rel.X) <= size.X / 2 + 0.5 and math.abs(rel.Z) <= size.Z / 2 + 0.5 and rel.Y > 0 and rel.Y < 7
+end
+
+local function desiredWalk(s, root)
+	if onBelt(s, root) then
+		return C.TREAD_BELT_SPEED
+	end
+	local walk = C.WalkFromSpeed(s.data.Speed)
+	if s.slow then
+		walk = math.min(walk, C.SLOW_WALK)
+	end
+	return walk
+end
+
 local function applySpeed(plr)
 	local s = session[plr]
-	local _, hum = getRoot(plr)
+	local root, hum = getRoot(plr)
 	if s and hum then
-		hum.WalkSpeed = C.SpeedValue(s.data.SpeedLvl)
+		local walk = desiredWalk(s, root)
+		if math.abs(hum.WalkSpeed - walk) > 0.05 then
+			hum.WalkSpeed = walk
+		end
 	end
+end
+
+local function updateTread(plot, s)
+	local lvl = s and s.data.TreadLvl or 1
+	local tier = C.TreadTier(lvl)
+	for _, p in ipairs(plot.treadParts) do
+		p.Color = tier.color
+	end
+	plot.treadLabel.Text = ("Esteira de %s • Nv %d\n+%s/passo"):format(tier.name, lvl, C.Format(C.TreadGain(lvl)))
+end
+
+for _, p in ipairs(plots) do
+	updateTread(p, nil)
 end
 
 local function clearCarry(s)
@@ -638,6 +708,11 @@ RunService.Heartbeat:Connect(function(dt)
 			local np = pos + delta.Unit * step
 			g.part.CFrame = CFrame.lookAt(np, np + Vector3.new(delta.X, 0, delta.Z))
 		end
+		local chasing = troot ~= nil
+		if chasing ~= g.chasing then
+			g.chasing = chasing
+			g.label.Text = chasing and "😡 GUARDIÃO" or "💤 GUARDIÃO"
+		end
 		if target and best < 5.5 then
 			caught(target, session[target], troot, g.part)
 		end
@@ -709,7 +784,8 @@ local function loadData(plr)
 	end)
 	local data = (ok and type(result) == "table") and result or {}
 	data.Money = data.Money or C.START_MONEY
-	data.SpeedLvl = data.SpeedLvl or 0
+	data.Speed = data.Speed or 0
+	data.TreadLvl = data.TreadLvl or 1
 	data.Items = data.Items or {}
 	if not ok then
 		warn("Dados não carregados (publique o jogo e ative o acesso às APIs):", result)
@@ -786,6 +862,7 @@ local function onPlayerAdded(plr)
 	if plot then
 		plot.owner = plr
 		plot.signLabel.Text = "🏠 Base de " .. plr.DisplayName
+		updateTread(plot, s)
 		for _, saved in ipairs(data.Items) do
 			local slot = freeSlot(s)
 			if slot and C.Eggs[saved.t] then
@@ -852,6 +929,7 @@ Players.PlayerRemoving:Connect(function(plr)
 	if s.plot then
 		s.plot.owner = nil
 		s.plot.signLabel.Text = "Base livre"
+		updateTread(s.plot, nil)
 		s.plot.barrier.Transparency = 1
 	end
 	session[plr] = nil
@@ -892,6 +970,7 @@ task.spawn(function()
 	while true do
 		task.wait(0.2)
 		for plr, s in pairs(session) do
+			applySpeed(plr)
 			if s.carry and s.plot then
 				local root, hum = getRoot(plr)
 				if root and hum and hum.Health > 0 and insidePlot(s.plot, root.Position) then
@@ -929,25 +1008,52 @@ task.spawn(function()
 end)
 
 ---------------------------------------------------------------- Loja
-BuySpeed.OnServerInvoke = function(plr)
+UpgradeTread.OnServerInvoke = function(plr)
 	local s = session[plr]
-	if not s then
-		return false, "Erro"
+	if not s or not s.plot then
+		return false, "Você não tem base"
 	end
-	local lvl = s.data.SpeedLvl
-	if lvl >= C.SPEED_MAX_LEVEL then
-		return false, "Velocidade máxima!"
+	local lvl = s.data.TreadLvl
+	if lvl >= C.TREAD_MAX_LEVEL then
+		return false, "Esteira no nível máximo!"
 	end
-	local cost = C.SpeedCost(lvl)
+	local cost = C.TreadCost(lvl)
 	if s.data.Money < cost then
 		return false, "Dinheiro insuficiente"
 	end
 	s.data.Money -= cost
-	s.data.SpeedLvl = lvl + 1
-	applySpeed(plr)
+	s.data.TreadLvl = lvl + 1
+	updateTread(s.plot, s)
 	refresh(plr)
-	return true, ("⚡ Velocidade %d!"):format(C.SpeedValue(lvl + 1))
+	return true, ("🏃 Esteira nível %d: +%s por passo!"):format(lvl + 1, C.Format(C.TreadGain(lvl + 1)))
 end
+
+TreadStep.OnServerEvent:Connect(function(plr)
+	local s = session[plr]
+	if not s then
+		return
+	end
+	local t = os.clock()
+	if t - (s.lastStep or 0) < C.TREAD_STEP_INTERVAL * 0.9 then
+		return
+	end
+	local root, hum = getRoot(plr)
+	if not hum or hum.Health <= 0 or not onBelt(s, root) then
+		return
+	end
+	s.lastStep = t
+	s.data.Speed += C.TreadGain(s.data.TreadLvl)
+	refresh(plr)
+end)
+
+SetSlow.OnServerEvent:Connect(function(plr, on)
+	local s = session[plr]
+	if s then
+		s.slow = on == true
+		applySpeed(plr)
+		refresh(plr)
+	end
+end)
 
 LockBase.OnServerInvoke = function(plr)
 	local s = session[plr]

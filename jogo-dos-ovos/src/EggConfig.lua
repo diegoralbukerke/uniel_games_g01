@@ -4,9 +4,8 @@ local C = {}
 -- Mapa
 C.BIOME_LENGTH = 120
 C.TRACK_WIDTH = 180
-C.NESTS_PER_BIOME = 6
 C.EGG_RESET_INTERVAL = 300   -- segundos entre "reset de todos os ovos"
-C.NEST_RESPAWN = 20          -- segundos para um ninho ganhar ovo novo
+C.NEST_RESPAWN = 20          -- segundos para o ninho da fase ganhar ovo novo (1 ovo por fase)
 
 -- Bases
 C.PLOT_COUNT = 6
@@ -14,13 +13,30 @@ C.PEN_SLOTS = 12
 C.LOCK_TIME = 60             -- segundos de base trancada
 C.LOCK_COOLDOWN = 120
 
--- Jogador
-C.BASE_SPEED = 16
-C.SPEED_PER_LEVEL = 2
-C.SPEED_MAX_LEVEL = 40
-C.SPEED_BASE_COST = 50
-C.SPEED_COST_MULT = 1.35
+-- Velocidade: um atributo que cresce na esteira. A velocidade de andar sobe devagar
+-- (escala logarítmica), assim números grandes continuam controláveis.
+C.BASE_WALK = 16
+C.SLOW_WALK = 24             -- teto do "modo lento"
 C.START_MONEY = 0
+
+-- Esteira: 100 níveis. Nível 1 = +1 por passo, nível 2 = +5 por passo.
+C.TREAD_MAX_LEVEL = 100
+C.TREAD_STEP_INTERVAL = 0.3  -- segundos entre passos contados
+C.TREAD_BELT_SPEED = 10      -- velocidade da lona (o jogador corre no lugar)
+C.TREAD_BASE_COST = 100
+C.TREAD_COST_MULT = 1.28
+C.TreadTiers = {             -- um visual novo a cada 10 níveis
+	{ name = "Madeira",   color = Color3.fromRGB(140, 100, 60) },
+	{ name = "Ferro",     color = Color3.fromRGB(150, 150, 155) },
+	{ name = "Bronze",    color = Color3.fromRGB(205, 127, 50) },
+	{ name = "Prata",     color = Color3.fromRGB(210, 215, 225) },
+	{ name = "Ouro",      color = Color3.fromRGB(255, 200, 40) },
+	{ name = "Esmeralda", color = Color3.fromRGB(40, 200, 110) },
+	{ name = "Safira",    color = Color3.fromRGB(50, 110, 255) },
+	{ name = "Rubi",      color = Color3.fromRGB(230, 40, 70) },
+	{ name = "Diamante",  color = Color3.fromRGB(150, 240, 255) },
+	{ name = "Cósmica",   color = Color3.fromRGB(150, 70, 255) },
+}
 
 -- Taco
 C.BAT_RANGE = 8
@@ -39,13 +55,13 @@ C.Rarities = {
 C.Biomes = {
 	{ name = "Prado",    floor = Enum.Material.Grass,  color = Color3.fromRGB(110, 190, 90),  guardSpeed = 14,
 	  eggs = { { id = "Chick", w = 60 }, { id = "Bunny", w = 30 }, { id = "Fox", w = 10 } } },
-	{ name = "Deserto",  floor = Enum.Material.Sand,   color = Color3.fromRGB(230, 200, 130), guardSpeed = 21,
+	{ name = "Deserto",  floor = Enum.Material.Sand,   color = Color3.fromRGB(230, 200, 130), guardSpeed = 22,
 	  eggs = { { id = "Lizard", w = 60 }, { id = "Camel", w = 30 }, { id = "Scorpion", w = 10 } } },
-	{ name = "Gelo",     floor = Enum.Material.Snow,   color = Color3.fromRGB(235, 245, 255), guardSpeed = 29,
+	{ name = "Gelo",     floor = Enum.Material.Snow,   color = Color3.fromRGB(235, 245, 255), guardSpeed = 30,
 	  eggs = { { id = "Seal", w = 60 }, { id = "ArcticFox", w = 30 }, { id = "SnowOwl", w = 10 } } },
 	{ name = "Vulcão",   floor = Enum.Material.Basalt, color = Color3.fromRGB(70, 50, 50),    guardSpeed = 38,
 	  eggs = { { id = "MagmaTurtle", w = 60 }, { id = "EmberWolf", w = 30 }, { id = "FlameGriffin", w = 10 } } },
-	{ name = "Cósmico",  floor = Enum.Material.Slate,  color = Color3.fromRGB(40, 30, 80),    guardSpeed = 50,
+	{ name = "Cósmico",  floor = Enum.Material.Slate,  color = Color3.fromRGB(40, 30, 80),    guardSpeed = 48,
 	  eggs = { { id = "StarJelly", w = 60 }, { id = "NebulaCat", w = 32 }, { id = "GalaxyWhale", w = 8 } } },
 }
 
@@ -74,14 +90,34 @@ C.SELL_MULT = 30 -- vender um pet rende renda/s x 30
 C.GamePasses = { DoubleMoney = 0, FastHatch = 0 }
 C.Products = { LockBase = 0 }
 
-C.DATASTORE_NAME = "EggHeist_v1"
+C.DATASTORE_NAME = "EggHeist_v2"
 
-function C.SpeedCost(level)
-	return math.floor(C.SPEED_BASE_COST * (C.SPEED_COST_MULT ^ level))
+-- Velocidade de andar a partir do atributo Velocidade
+function C.WalkFromSpeed(speed)
+	return C.BASE_WALK + 4 * math.log(1 + (speed or 0) / 10, 2)
 end
 
-function C.SpeedValue(level)
-	return C.BASE_SPEED + C.SPEED_PER_LEVEL * level
+-- Velocidade (atributo) recomendada para escapar de um guardião
+function C.RecommendedSpeed(guardSpeed)
+	local walk = guardSpeed + 6
+	return math.max(0, math.floor(10 * (2 ^ ((walk - C.BASE_WALK) / 4) - 1)))
+end
+
+-- Ganho por passo de cada nível da esteira
+function C.TreadGain(level)
+	if level <= 1 then
+		return 1
+	end
+	return math.floor(5 * (1.15 ^ (level - 2)))
+end
+
+-- Preço para subir do nível atual para o próximo
+function C.TreadCost(level)
+	return math.floor(C.TREAD_BASE_COST * (C.TREAD_COST_MULT ^ (level - 1)))
+end
+
+function C.TreadTier(level)
+	return C.TreadTiers[math.clamp(math.ceil(level / 10), 1, #C.TreadTiers)]
 end
 
 function C.PetIncome(id, size)
