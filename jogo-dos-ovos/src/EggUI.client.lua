@@ -142,8 +142,8 @@ local weaponsB = button("⚔️ Armas", Color3.fromRGB(150, 80, 40), 6)
 
 -- Menu de armas
 local wPanel = Instance.new("Frame")
-wPanel.Size = UDim2.new(0, 360, 0, 330)
-wPanel.Position = UDim2.new(0.5, -180, 0.5, -190)
+wPanel.Size = UDim2.new(0, 380, 0, 340)
+wPanel.Position = UDim2.new(0.5, -190, 0.5, -200)
 wPanel.BackgroundColor3 = Color3.fromRGB(35, 25, 20)
 wPanel.BackgroundTransparency = 0.1
 wPanel.Visible = false
@@ -165,7 +165,11 @@ closeW.TextColor3 = Color3.new(1, 1, 1)
 closeW.Text = "X"
 closeW.Parent = wPanel
 corner(closeW, 8)
-local wList = Instance.new("Frame")
+local wList = Instance.new("ScrollingFrame")
+wList.BorderSizePixel = 0
+wList.ScrollBarThickness = 6
+wList.CanvasSize = UDim2.new()
+wList.AutomaticCanvasSize = Enum.AutomaticSize.Y
 wList.Size = UDim2.new(1, -20, 1, -50)
 wList.Position = UDim2.new(0, 10, 0, 44)
 wList.BackgroundTransparency = 1
@@ -178,7 +182,7 @@ wLayout.Parent = wList
 local wRows = {}
 for i, w in ipairs(C.Weapons) do
 	local row = Instance.new("Frame")
-	row.Size = UDim2.new(1, 0, 0, 42)
+	row.Size = UDim2.new(1, -10, 0, 42)
 	row.BackgroundColor3 = Color3.fromRGB(60, 45, 35)
 	row.LayoutOrder = i
 	row.Parent = wList

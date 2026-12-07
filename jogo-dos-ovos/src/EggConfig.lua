@@ -49,24 +49,35 @@ C.GUARD_WAKE_TIME = 1.5
 C.GUARD_HIT_INTERVAL = 1.5 -- segundos entre os golpes do guardião
 C.GUARD_AGGRO_TIME = 8     -- segundos que ele persegue quem o atacou
 C.GUARD_DEFEAT_TIME = 25   -- segundos atordoado após derrotado
-C.GuardStats = { -- vida, dano por golpe e recompensa por bioma
-	{ hp = 100,   damage = 8,  reward = 100 },
-	{ hp = 350,   damage = 12, reward = 1000 },
-	{ hp = 1200,  damage = 16, reward = 8000 },
-	{ hp = 4000,  damage = 22, reward = 60000 },
-	{ hp = 15000, damage = 30, reward = 400000 },
+C.GuardStats = { -- vida, dano por golpe e recompensa por fase
+	{ hp = 100,      damage = 8,  reward = 100 },
+	{ hp = 350,      damage = 10, reward = 1000 },
+	{ hp = 1200,     damage = 12, reward = 3000 },
+	{ hp = 4000,     damage = 14, reward = 10000 },
+	{ hp = 13000,    damage = 16, reward = 30000 },
+	{ hp = 45000,    damage = 19, reward = 100000 },
+	{ hp = 150000,   damage = 22, reward = 300000 },
+	{ hp = 500000,   damage = 25, reward = 1000000 },
+	{ hp = 1700000,  damage = 28, reward = 3000000 },
+	{ hp = 6000000,  damage = 32, reward = 10000000 },
+	{ hp = 20000000, damage = 36, reward = 30000000 },
 }
 
 -- Armas (só se luta com armas). A primeira é grátis.
 C.SWORD_COOLDOWN = 0.5
 C.SWORD_RANGE = 10
-C.Weapons = {
-	{ id = "Wood",    name = "Espada de Madeira",  damage = 10,   price = 0,       color = Color3.fromRGB(170, 120, 70),  material = Enum.Material.Wood },
-	{ id = "Stone",   name = "Espada de Pedra",    damage = 35,   price = 500,     color = Color3.fromRGB(130, 130, 130), material = Enum.Material.Slate },
-	{ id = "Iron",    name = "Espada de Ferro",    damage = 120,  price = 5000,    color = Color3.fromRGB(200, 205, 215), material = Enum.Material.Metal },
-	{ id = "Gold",    name = "Espada de Ouro",     damage = 400,  price = 50000,   color = Color3.fromRGB(255, 200, 40),  material = Enum.Material.Metal },
-	{ id = "Diamond", name = "Espada de Diamante", damage = 1500, price = 500000,  color = Color3.fromRGB(120, 230, 255), material = Enum.Material.Glass },
-	{ id = "Cosmic",  name = "Espada Cósmica",     damage = 5000, price = 5000000, color = Color3.fromRGB(160, 70, 255),  material = Enum.Material.Neon },
+C.Weapons = { -- uma espada para cada fase (mata o chefe da fase em ~10 golpes)
+	{ id = "Wood",     name = "Espada de Madeira",   damage = 10,      price = 0,         color = Color3.fromRGB(170, 120, 70),  material = Enum.Material.Wood },
+	{ id = "Stone",    name = "Espada de Pedra",     damage = 35,      price = 500,       color = Color3.fromRGB(130, 130, 130), material = Enum.Material.Slate },
+	{ id = "Bronze",   name = "Espada de Bronze",    damage = 120,     price = 3000,      color = Color3.fromRGB(205, 127, 50),  material = Enum.Material.Metal },
+	{ id = "Iron",     name = "Espada de Ferro",     damage = 400,     price = 15000,     color = Color3.fromRGB(200, 205, 215), material = Enum.Material.Metal },
+	{ id = "Silver",   name = "Espada de Prata",     damage = 1300,    price = 60000,     color = Color3.fromRGB(230, 235, 245), material = Enum.Material.Metal },
+	{ id = "Gold",     name = "Espada de Ouro",      damage = 4500,    price = 250000,    color = Color3.fromRGB(255, 200, 40),  material = Enum.Material.Metal },
+	{ id = "Emerald",  name = "Espada de Esmeralda", damage = 15000,   price = 1000000,   color = Color3.fromRGB(40, 200, 110),  material = Enum.Material.Glass },
+	{ id = "Ruby",     name = "Espada de Rubi",      damage = 50000,   price = 4000000,   color = Color3.fromRGB(230, 40, 70),   material = Enum.Material.Glass },
+	{ id = "Diamond",  name = "Espada de Diamante",  damage = 170000,  price = 15000000,  color = Color3.fromRGB(120, 230, 255), material = Enum.Material.Glass },
+	{ id = "Celestial",name = "Espada Celestial",    damage = 600000,  price = 60000000,  color = Color3.fromRGB(255, 245, 200), material = Enum.Material.Neon },
+	{ id = "Cosmic",   name = "Espada Cósmica",      damage = 2000000, price = 250000000, color = Color3.fromRGB(160, 70, 255),  material = Enum.Material.Neon },
 }
 function C.Weapon(id)
 	for _, w in ipairs(C.Weapons) do
@@ -88,35 +99,65 @@ C.Rarities = {
 
 -- Biomas, do mais perto ao mais longe. guardSpeed define o desafio.
 C.Biomes = {
-	{ name = "Prado",    floor = Enum.Material.Grass,  color = Color3.fromRGB(110, 190, 90),  guardSpeed = 14,
+	{ name = "Prado",      floor = Enum.Material.Grass,   color = Color3.fromRGB(110, 190, 90),  guardSpeed = 14,
 	  eggs = { { id = "Chick", w = 60 }, { id = "Bunny", w = 30 }, { id = "Fox", w = 10 } } },
-	{ name = "Deserto",  floor = Enum.Material.Sand,   color = Color3.fromRGB(230, 200, 130), guardSpeed = 22,
+	{ name = "Deserto",    floor = Enum.Material.Sand,    color = Color3.fromRGB(230, 200, 130), guardSpeed = 20,
 	  eggs = { { id = "Lizard", w = 60 }, { id = "Camel", w = 30 }, { id = "Scorpion", w = 10 } } },
-	{ name = "Gelo",     floor = Enum.Material.Snow,   color = Color3.fromRGB(235, 245, 255), guardSpeed = 30,
+	{ name = "Selva",      floor = Enum.Material.Grass,   color = Color3.fromRGB(40, 120, 45),   guardSpeed = 26,
+	  eggs = { { id = "Parrot", w = 60 }, { id = "Monkey", w = 30 }, { id = "Jaguar", w = 10 } } },
+	{ name = "Pântano",    floor = Enum.Material.Mud,     color = Color3.fromRGB(90, 85, 50),    guardSpeed = 32,
+	  eggs = { { id = "Frog", w = 60 }, { id = "Croc", w = 30 }, { id = "SwampSerpent", w = 10 } } },
+	{ name = "Gelo",       floor = Enum.Material.Snow,    color = Color3.fromRGB(235, 245, 255), guardSpeed = 38,
 	  eggs = { { id = "Seal", w = 60 }, { id = "ArcticFox", w = 30 }, { id = "SnowOwl", w = 10 } } },
-	{ name = "Vulcão",   floor = Enum.Material.Basalt, color = Color3.fromRGB(70, 50, 50),    guardSpeed = 38,
+	{ name = "Cristal",    floor = Enum.Material.Glacier, color = Color3.fromRGB(175, 130, 235), guardSpeed = 44,
+	  eggs = { { id = "CrystalBat", w = 60 }, { id = "CrystalGolem", w = 30 }, { id = "PrismFox", w = 10 } } },
+	{ name = "Vulcão",     floor = Enum.Material.Basalt,  color = Color3.fromRGB(70, 50, 50),    guardSpeed = 50,
 	  eggs = { { id = "MagmaTurtle", w = 60 }, { id = "EmberWolf", w = 30 }, { id = "FlameGriffin", w = 10 } } },
-	{ name = "Cósmico",  floor = Enum.Material.Slate,  color = Color3.fromRGB(40, 30, 80),    guardSpeed = 48,
+	{ name = "Tempestade", floor = Enum.Material.Slate,   color = Color3.fromRGB(85, 90, 115),   guardSpeed = 57,
+	  eggs = { { id = "ThunderBird", w = 60 }, { id = "ShockTiger", w = 30 }, { id = "StormDragon", w = 10 } } },
+	{ name = "Abismo",     floor = Enum.Material.Basalt,  color = Color3.fromRGB(25, 20, 40),    guardSpeed = 64,
+	  eggs = { { id = "ShadowSquid", w = 60 }, { id = "VoidSpider", w = 30 }, { id = "Leviathan", w = 10 } } },
+	{ name = "Celestial",  floor = Enum.Material.Marble,  color = Color3.fromRGB(255, 240, 200), guardSpeed = 72,
+	  eggs = { { id = "Pegasus", w = 60 }, { id = "Unicorn", w = 30 }, { id = "Phoenix", w = 10 } } },
+	{ name = "Cósmico",    floor = Enum.Material.Slate,   color = Color3.fromRGB(40, 30, 80),    guardSpeed = 80,
 	  eggs = { { id = "StarJelly", w = 60 }, { id = "NebulaCat", w = 32 }, { id = "GalaxyWhale", w = 8 } } },
 }
 
 -- Tipos de ovo/pet: renda por segundo e tempo para chocar
 C.Eggs = {
-	Chick        = { name = "Pintinho",          rarity = "Common",    income = 2,    hatch = 15 },
-	Bunny        = { name = "Coelho",            rarity = "Uncommon",  income = 5,    hatch = 30 },
-	Fox          = { name = "Raposa",            rarity = "Rare",      income = 12,   hatch = 60 },
-	Lizard       = { name = "Lagarto",           rarity = "Uncommon",  income = 18,   hatch = 45 },
-	Camel        = { name = "Camelo",            rarity = "Rare",      income = 40,   hatch = 90 },
-	Scorpion     = { name = "Escorpião",         rarity = "Epic",      income = 90,   hatch = 150 },
-	Seal         = { name = "Foca",              rarity = "Rare",      income = 120,  hatch = 120 },
-	ArcticFox    = { name = "Raposa do Ártico",  rarity = "Epic",      income = 280,  hatch = 200 },
-	SnowOwl      = { name = "Coruja das Neves",  rarity = "Legendary", income = 650,  hatch = 300 },
-	MagmaTurtle  = { name = "Tartaruga de Magma",rarity = "Epic",      income = 900,  hatch = 240 },
-	EmberWolf    = { name = "Lobo de Brasa",     rarity = "Legendary", income = 2200, hatch = 360 },
-	FlameGriffin = { name = "Grifo de Fogo",     rarity = "Mythic",    income = 5000, hatch = 480 },
-	StarJelly    = { name = "Água-viva Estelar", rarity = "Legendary", income = 6000, hatch = 420 },
-	NebulaCat    = { name = "Gato Nebulosa",     rarity = "Mythic",    income = 14000,hatch = 540 },
-	GalaxyWhale  = { name = "Baleia Galáctica",  rarity = "Mythic",    income = 40000,hatch = 720 },
+	Chick        = { name = "Pintinho",             rarity = "Common",    income = 2,       hatch = 15 },
+	Bunny        = { name = "Coelho",               rarity = "Uncommon",  income = 5,       hatch = 30 },
+	Fox          = { name = "Raposa",               rarity = "Rare",      income = 12,      hatch = 60 },
+	Lizard       = { name = "Lagarto",              rarity = "Uncommon",  income = 18,      hatch = 45 },
+	Camel        = { name = "Camelo",               rarity = "Rare",      income = 40,      hatch = 90 },
+	Scorpion     = { name = "Escorpião",            rarity = "Epic",      income = 90,      hatch = 150 },
+	Parrot       = { name = "Papagaio",             rarity = "Uncommon",  income = 60,      hatch = 75 },
+	Monkey       = { name = "Macaco",               rarity = "Rare",      income = 140,     hatch = 120 },
+	Jaguar       = { name = "Onça",                 rarity = "Epic",      income = 320,     hatch = 200 },
+	Frog         = { name = "Sapo",                 rarity = "Rare",      income = 200,     hatch = 100 },
+	Croc         = { name = "Crocodilo",            rarity = "Epic",      income = 450,     hatch = 180 },
+	SwampSerpent = { name = "Serpente do Pântano",  rarity = "Legendary", income = 1000,    hatch = 280 },
+	Seal         = { name = "Foca",                 rarity = "Rare",      income = 600,     hatch = 130 },
+	ArcticFox    = { name = "Raposa do Ártico",     rarity = "Epic",      income = 1400,    hatch = 220 },
+	SnowOwl      = { name = "Coruja das Neves",     rarity = "Legendary", income = 3200,    hatch = 320 },
+	CrystalBat   = { name = "Morcego de Cristal",   rarity = "Rare",      income = 2000,    hatch = 160 },
+	CrystalGolem = { name = "Golem de Cristal",     rarity = "Epic",      income = 4500,    hatch = 260 },
+	PrismFox     = { name = "Raposa Prisma",        rarity = "Legendary", income = 10000,   hatch = 360 },
+	MagmaTurtle  = { name = "Tartaruga de Magma",   rarity = "Epic",      income = 6000,    hatch = 240 },
+	EmberWolf    = { name = "Lobo de Brasa",        rarity = "Legendary", income = 14000,   hatch = 360 },
+	FlameGriffin = { name = "Grifo de Fogo",        rarity = "Mythic",    income = 32000,   hatch = 480 },
+	ThunderBird  = { name = "Pássaro Trovão",       rarity = "Epic",      income = 20000,   hatch = 280 },
+	ShockTiger   = { name = "Tigre Elétrico",       rarity = "Legendary", income = 45000,   hatch = 400 },
+	StormDragon  = { name = "Dragão da Tempestade", rarity = "Mythic",    income = 100000,  hatch = 540 },
+	ShadowSquid  = { name = "Lula Sombria",         rarity = "Epic",      income = 60000,   hatch = 320 },
+	VoidSpider   = { name = "Aranha do Vazio",      rarity = "Legendary", income = 140000,  hatch = 440 },
+	Leviathan    = { name = "Leviatã do Abismo",    rarity = "Mythic",    income = 320000,  hatch = 600 },
+	Pegasus      = { name = "Pégaso",               rarity = "Legendary", income = 200000,  hatch = 380 },
+	Unicorn      = { name = "Unicórnio",            rarity = "Legendary", income = 450000,  hatch = 500 },
+	Phoenix      = { name = "Fênix Celestial",      rarity = "Mythic",    income = 1000000, hatch = 660 },
+	StarJelly    = { name = "Água-viva Estelar",    rarity = "Legendary", income = 600000,  hatch = 420 },
+	NebulaCat    = { name = "Gato Nebulosa",        rarity = "Mythic",    income = 1400000, hatch = 600 },
+	GalaxyWhale  = { name = "Baleia Galáctica",     rarity = "Mythic",    income = 4000000, hatch = 780 },
 }
 
 C.SELL_MULT = 30 -- vender um pet rende renda/s x 30

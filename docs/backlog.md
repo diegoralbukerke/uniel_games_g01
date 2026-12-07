@@ -19,7 +19,8 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 - [x] Dois jeitos de jogar: correr com o ovo ou derrotar o guardião
 - [x] Guardião com vida, barra de vida e dano; persegue quem o atacou por 8 s
 - [x] Guardião derrotado fica atordoado 25 s (cinza) e dá recompensa; o ovo fica livre
-- [x] Menu ⚔️ Armas: 6 espadas (Madeira grátis, Pedra, Ferro, Ouro, Diamante, Cósmica), comprar e equipar, salvas nos dados
+- [x] Menu ⚔️ Armas: 11 espadas (uma por fase, Madeira grátis até Cósmica), comprar e equipar, salvas nos dados; lista com rolagem
+- [x] 11 fases com 11 chefes: Prado, Deserto, Selva, Pântano, Gelo, Cristal, Vulcão, Tempestade, Abismo, Celestial, Cósmico (33 tipos de ovo/pet)
 
 ## Sprint 2 — Mecânicas do original
 
