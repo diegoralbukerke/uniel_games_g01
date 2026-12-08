@@ -1,6 +1,6 @@
 # Controle de produção 3D — Argan
 
-Atualização: 07/12/2026, 23h58 (Brasília).
+Atualização: 08/12/2026, 00h05 (Brasília).
 
 **Lançamento: 5 níveis. Expansão: níveis 06–11.**
 
@@ -9,8 +9,8 @@ Atualização: 07/12/2026, 23h58 (Brasília).
 | 01 | [Kenzuro](nivel-01-kenzuro/guardiao/) | ✅ turnaround + frente/verso | ✅ | 14.772 | ✅ 65 ossos · 8 animações (com idle) | ✅ Studio (preview) | Pendente |
 | 02 | [Gorvath](nivel-02-gorvath/guardiao/) | ⚠️ só vistas Tripo (frente/esq./dir./verso) | ✅ | 14.362 | ✅ 65 ossos · 8 animações (com idle) | ✅ Studio (preview) | Pendente |
 | 03 | [Yukari](nivel-03-yukari/guardiao/) | ❌ | ✅ | 13.746 | ✅ 65 ossos · 7 animações (com idle) | ✅ Studio (preview) | Pendente |
-| 04 | [Torgash](nivel-04-torgash/guardiao/) | ❌ | Pendente | — | — | — | — |
-| 05 | [Zaryon](nivel-05-zaryon/guardiao/) | ❌ | Pendente | — | — | — | — |
+| 04 | [Torgash](nivel-04-torgash/guardiao/) | ❌ | ✅ | 14.394 | ✅ 65 ossos · 9 animações (com idle) | Não (aguardando) | Pendente |
+| 05 | [Zaryon](nivel-05-zaryon/guardiao/) | ❌ | ✅ | 13.406 | ✅ 65 ossos · 8 animações (com idle, sem derrota) | Não (aguardando) | Pendente |
 | 06 | [Krozan](nivel-06-krozan/guardiao/) | A produzir | Pendente | — | — | — | — |
 | 07 | [Volkar](nivel-07-volkar/guardiao/) | A produzir | Pendente | — | — | — | — |
 | 08 | [Aethron](nivel-08-aethron/guardiao/) | A produzir | Pendente | — | — | — | — |
@@ -26,13 +26,13 @@ Atualização: 07/12/2026, 23h58 (Brasília).
 
 ## Resumo do lançamento (níveis 01–05)
 
-- Modelos 3D no GitHub: **3/5 (60%)** — Kenzuro, Gorvath e Yukari.
-- Todos os três: ~14 mil triângulos, texturas 1024×1024, esqueleto Mixamo de 65 ossos e animação parada (idle) + movimento + ataque + derrota. Dentro do limite do Roblox (~20 mil triângulos por malha).
+- Modelos 3D no GitHub: **5/5 (100%)** — Kenzuro, Gorvath, Yukari, Torgash e Zaryon.
+- Todos os cinco: ~14 mil triângulos, texturas 1024×1024, esqueleto Mixamo de 65 ossos e animação parada (idle) + movimento + ataque + derrota. Dentro do limite do Roblox (~20 mil triângulos por malha).
 - Aprovados para produção no Roblox: **0/5** (falta importar e testar no Studio e no celular).
 
 ## Pendências
 
-1. **Torgash e Zaryon:** gerar os modelos 3D.
+1. **Torgash e Zaryon:** importar no Roblox quando liberado (por decisão de 08/12/2026 ainda não entram no jogo). Zaryon não tem animação de derrota.
 2. **Concept arts:** subir `concept-art.png` de Gorvath, Yukari, Torgash e Zaryon.
 3. **Ovo de Argan:** refazer a retopologia (~1.500–2.000 triângulos) e, se possível, recuperar os detalhes da frente.
 4. **Roblox:** importados em 07/12/2026 no `Jogo dos Ovos v3.rbxl` (pasta `ReplicatedStorage.ArganModels`). Kenzuro, Gorvath e Yukari substituem os cubos das fases 1–3, em pé, com braços abaixados por código e movimento procedural (respirar, correr inclinado, investida, cair derrotado). O ovo substitui as esferas. **As animações da Tripo ainda não tocam**: o importador do Roblox traz só malha e esqueleto; é preciso importar cada animação pelo Editor de Animação e publicar. Falta também testar no celular.
