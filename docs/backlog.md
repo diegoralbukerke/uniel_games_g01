@@ -47,3 +47,11 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 - [ ] Ovo limitado por Robux, passes, produtos avulsos, rastros
 - [ ] Evento sazonal, nome, ícone e capa
 - [ ] Máximo de 6 jogadores, teste com 2 jogadores, publicação
+
+## Sprint 1.7 — guardiões por velocidade (08/12/2026)
+
+- Guardião corre atrás na hora em que o ovo é pego (`GUARD_WAKE_TIME = 0`).
+- Ao alcançar quem leva o ovo: toma o ovo de volta, dá 30 de dano e arremessa longe (`GUARD_CATCH_DAMAGE`, `GUARD_CATCH_PUSH`).
+- Espadas desligadas nesta versão (`SWORDS_ENABLED = false`): guardiões não podem ser derrotados, botão Weapons escondido.
+- Velocidade: jogador começa no nível 1 (`START_SPEED`). Guardião da fase 1 (Kenzuro) no nível 50 (`guardLevel = 50`, mesma escala do jogador); placa mostra "Guardian speed: 50 — you need 51+".
+- Esteira: cada ganho solta um "+N 👟" subindo da cabeça.

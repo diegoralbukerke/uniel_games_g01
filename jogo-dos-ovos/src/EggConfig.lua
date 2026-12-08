@@ -18,6 +18,7 @@ C.LOCK_COOLDOWN = 120
 C.BASE_WALK = 16
 C.SLOW_WALK = 24             -- teto do "modo lento"
 C.START_MONEY = 0
+C.START_SPEED = 1           -- todo jogador começa no nível 1 de velocidade
 
 -- Esteira: 100 níveis. Nível 1 = +1 por passo, nível 2 = +5 por passo.
 C.TREAD_MAX_LEVEL = 100
@@ -43,7 +44,10 @@ C.BAT_RANGE = 8
 C.BAT_COOLDOWN = 1.5
 
 -- Guardião: dorme longe do ninho e leva um tempo para acordar após o roubo
-C.GUARD_WAKE_TIME = 1.5
+C.GUARD_WAKE_TIME = 0 -- corre atrás na hora em que o ovo é pego
+C.GUARD_CATCH_DAMAGE = 30   -- dano quando o guardião alcança quem leva o ovo
+C.GUARD_CATCH_PUSH = 130     -- força do arremesso (horizontal)
+C.SWORDS_ENABLED = false     -- nesta versão os guardiões não podem ser derrotados (sem espadas)
 
 -- Batalha: o guardião tem vida. Derrotado, fica atordoado e o ovo fica livre.
 C.GUARD_HIT_INTERVAL = 1.5 -- segundos entre os golpes do guardião
@@ -105,7 +109,7 @@ C.Rarities = {
 
 -- Biomas, do mais perto ao mais longe. guardSpeed define o desafio.
 C.Biomes = {
-	{ name = "Meadow",      floor = Enum.Material.Grass,   color = Color3.fromRGB(110, 190, 90),  guardSpeed = 14,
+	{ name = "Meadow",      floor = Enum.Material.Grass,   color = Color3.fromRGB(110, 190, 90),  guardSpeed = 14, guardLevel = 50,
 	  eggs = { { id = "Chick", w = 60 }, { id = "Bunny", w = 30 }, { id = "Fox", w = 10 } } },
 	{ name = "Desert",    floor = Enum.Material.Sand,    color = Color3.fromRGB(230, 200, 130), guardSpeed = 20,
 	  eggs = { { id = "Lizard", w = 60 }, { id = "Camel", w = 30 }, { id = "Scorpion", w = 10 } } },
@@ -177,6 +181,14 @@ C.DATASTORE_NAME = "EggHeist_v2"
 -- Velocidade de andar a partir do atributo Velocidade
 function C.WalkFromSpeed(speed)
 	return C.BASE_WALK + 4 * math.log(1 + (speed or 0) / 10, 2)
+end
+
+-- Velocidade de andar do guardião: usa o nível (mesma escala do jogador) quando definido
+function C.GuardWalk(biome)
+	if biome.guardLevel then
+		return C.WalkFromSpeed(biome.guardLevel)
+	end
+	return biome.guardSpeed
 end
 
 -- Velocidade (atributo) recomendada para escapar de um guardião

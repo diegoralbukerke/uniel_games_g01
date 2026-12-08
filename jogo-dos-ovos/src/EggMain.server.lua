@@ -329,7 +329,10 @@ for b, biome in ipairs(C.Biomes) do
 		Transparency = 1,
 		CanCollide = false,
 	})
-	addLabel(sign, ("%s\nRecommended speed: %s"):format(string.upper(biome.name), C.Format(C.RecommendedSpeed(biome.guardSpeed))),
+	local signText = biome.guardLevel
+			and ("%s\nGuardian speed: %s — you need %s+"):format(string.upper(biome.name), C.Format(biome.guardLevel), C.Format(biome.guardLevel + 1))
+		or ("%s\nRecommended speed: %s"):format(string.upper(biome.name), C.Format(C.RecommendedSpeed(biome.guardSpeed)))
+	addLabel(sign, signText,
 		Color3.new(1, 1, 1), 34, 8, 0, 400)
 
 	-- Um único ninho por fase, no centro do bioma
@@ -377,7 +380,7 @@ for b, biome in ipairs(C.Biomes) do
 	hpFill.Parent = hpBack
 	local st = C.GuardStats[b]
 	guardians[b] = {
-		part = g, home = home, x0 = x0, speed = biome.guardSpeed, label = gLabel, chasing = false,
+		part = g, home = home, x0 = x0, speed = C.GuardWalk(biome), label = gLabel, chasing = false,
 		hp = st.hp, maxHp = st.hp, damage = st.damage, reward = st.reward,
 		hpGui = hpGui, hpFill = hpFill, lastHit = 0,
 	}
@@ -839,7 +842,13 @@ local function caught(plr, s, root, gpart)
 	if away.Magnitude < 0.1 then
 		away = Vector3.new(-1, 0, 0)
 	end
-	root.AssemblyLinearVelocity = away.Unit * 80 + Vector3.new(0, 40, 0)
+	-- Dano + arremesso para longe
+	local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum:TakeDamage(C.GUARD_CATCH_DAMAGE)
+		hum:ChangeState(Enum.HumanoidStateType.FallingDown)
+	end
+	root.AssemblyLinearVelocity = away.Unit * C.GUARD_CATCH_PUSH + Vector3.new(0, 60, 0)
 	refresh(plr)
 	notify(plr, "👹 The guardian took the egg back!")
 end
@@ -1048,6 +1057,9 @@ end
 
 ---------------------------------------------------------------- Espadas (batalha)
 local function onSword(plr, tool)
+	if not C.SWORDS_ENABLED then
+		return
+	end
 	local s = session[plr]
 	if not s or os.clock() - (s.lastSword or 0) < C.SWORD_COOLDOWN then
 		return
@@ -1104,6 +1116,9 @@ local function giveSword(plr)
 			end
 		end
 	end
+	if not C.SWORDS_ENABLED then
+		return -- nesta versão: sem espadas, guardiões não são derrotados
+	end
 	local w = C.Weapon(s.data.Equipped) or C.Weapons[1]
 	local tool = Instance.new("Tool")
 	tool.Name = w.name
@@ -1146,7 +1161,7 @@ local function loadData(plr)
 	end)
 	local data = (ok and type(result) == "table") and result or {}
 	data.Money = data.Money or C.START_MONEY
-	data.Speed = data.Speed or 0
+	data.Speed = math.max(data.Speed or 0, C.START_SPEED)
 	data.TreadLvl = data.TreadLvl or 1
 	data.Items = data.Items or {}
 	data.Weapons = data.Weapons or {}

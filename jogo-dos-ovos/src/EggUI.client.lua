@@ -139,6 +139,7 @@ local hatchB = button("🐣 2x Hatch", Color3.fromRGB(120, 90, 200), 4)
 moneyB.Visible = C.GamePasses.DoubleMoney ~= 0
 hatchB.Visible = C.GamePasses.FastHatch ~= 0
 local weaponsB = button("⚔️ Weapons", Color3.fromRGB(150, 80, 40), 6)
+weaponsB.Visible = C.SWORDS_ENABLED == true
 
 -- Menu de armas
 local wPanel = Instance.new("Frame")
@@ -263,6 +264,40 @@ end
 player.AttributeChanged:Connect(function()
 	update()
 	updateWeapons()
+end)
+
+-- Esteira: cada ganho de velocidade solta um "+N 👟" subindo da cabeça
+local TweenService = game:GetService("TweenService")
+local lastSpeed = player:GetAttribute("Speed") or 0
+player:GetAttributeChangedSignal("Speed"):Connect(function()
+	local sp = player:GetAttribute("Speed") or 0
+	local gain = sp - lastSpeed
+	lastSpeed = sp
+	local char = player.Character
+	local head = char and char:FindFirstChild("Head")
+	if gain <= 0 or not head then
+		return
+	end
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(0, 170, 0, 60)
+	bb.StudsOffset = Vector3.new(math.random(-15, 15) / 10, 2, 0)
+	bb.AlwaysOnTop = true
+	bb.Adornee = head
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBlack
+	l.TextScaled = true
+	l.Text = "+" .. fmt(gain) .. " 👟"
+	l.TextColor3 = Color3.fromRGB(90, 230, 255)
+	l.TextStrokeTransparency = 0.2
+	l.Parent = bb
+	bb.Parent = gui
+	TweenService:Create(bb, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = bb.StudsOffset + Vector3.new(0, 4, 0) }):Play()
+	TweenService:Create(l, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.7), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	task.delay(1.3, function()
+		bb:Destroy()
+	end)
 end)
 update()
 updateWeapons()
