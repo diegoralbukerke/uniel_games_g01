@@ -49,6 +49,12 @@ C.GUARD_WAKE_TIME = 1.5
 C.GUARD_HIT_INTERVAL = 1.5 -- segundos entre os golpes do guardião
 C.GUARD_AGGRO_TIME = 8     -- segundos que ele persegue quem o atacou
 C.GUARD_DEFEAT_TIME = 25   -- segundos atordoado após derrotado
+
+-- Animações dos guardiões (IDs publicados na Roblox). idle = postura de boxe.
+-- Tocadas no cliente (GuardianAnim) para não piscar a pose em T.
+C.GuardAnims = {
+	Kenzuro = { idle = 81564974143962, walk = 82498610425351, run = 133162440787594, attack = 81564974143962, defeat = 76041876638224 },
+}
 C.GuardStats = { -- vida, dano por golpe e recompensa por fase
 	{ hp = 100,      damage = 8,  reward = 100 },
 	{ hp = 350,      damage = 10, reward = 1000 },

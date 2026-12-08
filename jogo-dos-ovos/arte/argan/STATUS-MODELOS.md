@@ -1,12 +1,12 @@
 # Controle de produção 3D — Argan
 
-Atualização: 08/12/2026, 06h30 (Brasília).
+Atualização: 08/12/2026, 07h10 (Brasília).
 
 **Lançamento: 5 níveis. Expansão: níveis 06–11.**
 
 | Nível | Guardião | Concept art no GitHub | Modelo 3D (FBX) no GitHub | Triângulos | Rig / animações | Importado no Roblox | Teste celular |
 |---|---|---|---|---|---|---|---|
-| 01 | [Kenzuro](nivel-01-kenzuro/guardiao/) | ✅ turnaround + frente/verso | ✅ | 14.772 | ✅ 65 ossos · 8 animações (com idle) | ✅ Studio, **animado** (parado/correr/ataque/derrota) | Pendente |
+| 01 | [Kenzuro](nivel-01-kenzuro/guardiao/) | ✅ turnaround + frente/verso | ✅ | 14.772 | ✅ 65 ossos · 8 animações (com idle) | ✅ Studio, **animado** (boxe/andar/correr/ataque/derrota) | Pendente |
 | 02 | [Gorvath](nivel-02-gorvath/guardiao/) | ⚠️ só vistas Tripo (frente/esq./dir./verso) | ✅ | 14.362 | ✅ 65 ossos · 8 animações (com idle) | ✅ Studio (preview) | Pendente |
 | 03 | [Yukari](nivel-03-yukari/guardiao/) | ❌ | ✅ | 13.746 | ✅ 65 ossos · 7 animações (com idle) | ✅ Studio (preview) | Pendente |
 | 04 | [Torgash](nivel-04-torgash/guardiao/) | ❌ | ✅ | 14.394 | ✅ 65 ossos · 9 animações (com idle) | Não (aguardando) | Pendente |
@@ -35,7 +35,7 @@ Atualização: 08/12/2026, 06h30 (Brasília).
 1. **Torgash e Zaryon:** importar no Roblox quando liberado (por decisão de 08/12/2026 ainda não entram no jogo). Zaryon não tem animação de derrota.
 2. **Concept arts:** subir `concept-art.png` de Gorvath, Yukari, Torgash e Zaryon.
 3. **Ovo de Argan:** refazer a retopologia (~1.500–2.000 triângulos) e, se possível, recuperar os detalhes da frente.
-4. **Roblox:** arquivo atual `Jogo dos Ovos v3Jogo dos Ovos v4.rbxl` (o nome saiu assim ao salvar; renomear para `Jogo dos Ovos v4.rbxl`), pasta `ReplicatedStorage.ArganModels`. **Kenzuro animado (08/12/2026):** veio pela Tripo DCC Bridge (Send to Roblox Studio, FBX, textura 1k, In Place) e as 4 animações foram publicadas pelo Editor de Animação: parado `83718025991278`, correr `133162440787594`, ataque `81564974143962`, derrota `76041876638224` (tabela `GUARD_ANIMS` no `EggMain`). O modelo estático antigo ficou em `ServerStorage.Kenzuro_Static`. Gorvath e Yukari ainda usam braços abaixados por código e movimento simulado; repetir o mesmo processo para eles. Falta testar no celular.
+4. **Roblox:** arquivo atual `Jogo dos Ovos v3Jogo dos Ovos v4.rbxl` (o nome saiu assim ao salvar; renomear para `Jogo dos Ovos v4.rbxl`), pasta `ReplicatedStorage.ArganModels`. **Kenzuro animado (08/12/2026):** veio pela Tripo DCC Bridge (Send to Roblox Studio, FBX, textura 1k, In Place) e as 4 animações foram publicadas pelo Editor de Animação: postura de boxe (= ataque) `81564974143962`, andar `82498610425351`, correr `133162440787594`, derrota `76041876638224`; a "parado" original `83718025991278` ficou sem uso. IDs em `EggConfig.GuardAnims`; as animações tocam no cliente (`GuardianAnim`, pré-carregadas para não piscar a pose em T) e o servidor só troca o atributo `GAnim` do modelo. O guardião só persegue dentro do próprio bioma: ao sair dele (ex.: entrar na **Free Zone**, a área das bases) ele desiste e volta andando. O modelo estático antigo ficou em `ServerStorage.Kenzuro_Static`. Gorvath e Yukari ainda usam braços abaixados por código e movimento simulado; repetir o mesmo processo para eles. Falta testar no celular.
 
 ## Observação sobre o ZIP "Guardiao_01 - Kenzuro"
 

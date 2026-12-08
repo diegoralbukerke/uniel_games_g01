@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 
 local C = require(ReplicatedStorage:WaitForChild("EggConfig"))
@@ -108,12 +109,20 @@ end
 ---------------------------------------------------------------- Mapa
 -- Área das bases
 makePart({
-	Name = "BaseArea",
+	Name = "FreeZone", -- área das bases: guardiões não entram nem perseguem aqui
 	Size = Vector3.new(100, 2, W),
 	Position = Vector3.new(-50, 0, 0),
 	Material = Enum.Material.Concrete,
 	Color = Color3.fromRGB(180, 180, 175),
 })
+local freeSign = makePart({
+	Name = "FreeZoneSign",
+	Size = Vector3.new(1, 1, 1),
+	Position = Vector3.new(-3, 16, 0),
+	Transparency = 1,
+	CanCollide = false,
+})
+addLabel(freeSign, "🛡️ FREE ZONE", Color3.fromRGB(120, 255, 140), 30, 6, 0, 300)
 
 local spawnPad = Instance.new("SpawnLocation")
 spawnPad.Anchored = true
@@ -236,62 +245,14 @@ local GUARD_MODELS = { "Kenzuro", "Gorvath", "Yukari" } -- guardiões das fases 
 local GUARD_HEIGHT = 13
 local GUARD_UP = CFrame.Angles(math.rad(90), 0, 0) -- os FBX dos guardiões vêm deitados (Z para cima)
 local GUARD_FACE = CFrame.Angles(0, 0, 0) -- ajuste para a frente do modelo olhar para o alvo
--- Animações publicadas na Roblox (Tripo → Studio → Editor de Animação → Publicar)
-local GUARD_ANIMS = {
-	Kenzuro = { idle = 83718025991278, run = 133162440787594, attack = 81564974143962, defeat = 76041876638224 },
-}
-
--- Carrega as animações do guardião no Animator do modelo
-local function setupAnims(gd, gm, ids)
-	local ctrl = gm:FindFirstChildWhichIsA("AnimationController", true) or gm:FindFirstChildWhichIsA("Humanoid", true)
-	if not ctrl then
-		ctrl = Instance.new("AnimationController")
-		ctrl.Parent = gm
+-- Guardiões animados: o servidor só diz qual animação tocar (atributos no modelo);
+-- o script GuardianAnim do cliente toca as animações (IDs em EggConfig.GuardAnims)
+local GUARD_ANIMS = C.GuardAnims or {}
+local function setGAnim(g, key)
+	if g.curLoop ~= key then
+		g.curLoop = key
+		g.model:SetAttribute("GAnim", key)
 	end
-	local animator = ctrl:FindFirstChildOfClass("Animator")
-	if not animator then
-		animator = Instance.new("Animator")
-		animator.Parent = ctrl
-	end
-	local tracks = {}
-	for key, id in pairs(ids) do
-		local a = Instance.new("Animation")
-		a.AnimationId = "rbxassetid://" .. id
-		local ok, tr = pcall(function()
-			return animator:LoadAnimation(a)
-		end)
-		if ok and tr then
-			tr.Looped = (key == "idle" or key == "run")
-			if key == "attack" or key == "defeat" then
-				tr.Priority = Enum.AnimationPriority.Action
-			elseif key == "run" then
-				tr.Priority = Enum.AnimationPriority.Movement
-			else
-				tr.Priority = Enum.AnimationPriority.Idle
-			end
-			tracks[key] = tr
-		else
-			warn("Guardian anim failed:", key, tr)
-		end
-	end
-	if next(tracks) then
-		gd.tracks = tracks
-	end
-end
-
--- Troca a animação contínua (parado / correndo)
-local function playLoop(g, key)
-	local tr = g.tracks and g.tracks[key]
-	if not tr or g.curLoop == key then
-		return
-	end
-	for k, other in pairs(g.tracks) do
-		if k ~= key and k ~= "attack" and other.IsPlaying then
-			other:Stop(0.2)
-		end
-	end
-	tr:Play(0.2)
-	g.curLoop = key
 end
 
 local function prepModel(name, height, anchored)
@@ -432,8 +393,12 @@ for b, biome in ipairs(C.Biomes) do
 		gm.Parent = g
 		gd.model = gm
 		if animIds then
-			setupAnims(gd, gm, animIds)
-			playLoop(gd, "idle")
+			gm:SetAttribute("GuardName", GUARD_MODELS[b])
+			gm:SetAttribute("GAnim", "idle")
+			gm:SetAttribute("GAttack", 0)
+			gd.animated = true
+			gd.curLoop = "idle"
+			CollectionService:AddTag(gm, "AnimGuardian")
 		end
 		g.Transparency = 1
 		face.Transparency = 1
@@ -919,30 +884,16 @@ local function updateGuardianModel(g, t, mode)
 	end
 	local pcf = g.part.CFrame
 	local feet = pcf.Position - Vector3.new(0, g.part.Size.Y / 2, 0)
-	if g.tracks then
+	if g.animated then
 		-- Guardião animado: as animações fazem o movimento, aqui só acompanha a posição
 		g.model:PivotTo(CFrame.new(feet) * (pcf - pcf.Position) * g.modelOffset)
 		if mode == "defeated" then
-			local d = g.tracks.defeat
-			if g.curLoop ~= "defeat" then
-				for _, tr in pairs(g.tracks) do
-					tr:Stop(0.1)
-				end
-				if d then
-					d:Play(0.1)
-				end
-				g.curLoop = "defeat"
-			elseif d and d.Length > 0 and d.TimePosition >= d.Length - 0.1 then
-				d:AdjustSpeed(0) -- fica caído no último quadro
-			end
+			setGAnim(g, "defeat")
 		else
-			playLoop(g, mode == "chase" and "run" or "idle")
+			setGAnim(g, mode == "chase" and "run" or mode == "walk" and "walk" or "idle")
 			if g.lungeUntil and t < g.lungeUntil and g.attackAnimAt ~= g.lungeUntil then
 				g.attackAnimAt = g.lungeUntil
-				local a = g.tracks.attack
-				if a then
-					a:Play(0.05, 1, 1.6)
-				end
+				g.model:SetAttribute("GAttack", (g.model:GetAttribute("GAttack") or 0) + 1)
 			end
 		end
 		return
@@ -978,7 +929,7 @@ RunService.Heartbeat:Connect(function(dt)
 				local root, hum = getRoot(plr)
 				if root and hum and hum.Health > 0 then
 					local rp = root.Position
-					if rp.X > g.x0 - 40 and rp.X < g.x0 + BL + 40 then
+					if rp.X >= g.x0 and rp.X <= g.x0 + BL then -- fora do bioma (ex.: Free Zone) ele desiste
 						local d = (Vector3.new(rp.X, pos.Y, rp.Z) - pos).Magnitude
 						if d < best then
 							best, target, troot, thum = d, plr, root, hum
@@ -992,7 +943,7 @@ RunService.Heartbeat:Connect(function(dt)
 		if not troot and g.aggroTarget then
 			local root, hum = getRoot(g.aggroTarget)
 			local ok = session[g.aggroTarget] and t < (g.aggroUntil or 0) and root and hum and hum.Health > 0
-				and root.Position.X > g.x0 - 5 and root.Position.X < g.x0 + BL + 5
+				and root.Position.X >= g.x0 and root.Position.X <= g.x0 + BL
 			if ok then
 				target, troot, thum, fighting = g.aggroTarget, root, hum, true
 				best = (Vector3.new(root.Position.X, pos.Y, root.Position.Z) - pos).Magnitude
@@ -1009,7 +960,7 @@ RunService.Heartbeat:Connect(function(dt)
 		if troot and t < (g.wakeAt or 0) then
 			target, troot = nil, nil
 		end
-		local goal = troot and Vector3.new(troot.Position.X, pos.Y, troot.Position.Z) or g.home
+		local goal = troot and Vector3.new(math.clamp(troot.Position.X, g.x0 + 3, g.x0 + BL - 3), pos.Y, troot.Position.Z) or g.home
 		local delta = goal - pos
 		local dist = delta.Magnitude
 		if dist > 0.1 then
@@ -1017,7 +968,8 @@ RunService.Heartbeat:Connect(function(dt)
 			local np = pos + delta.Unit * step
 			g.part.CFrame = CFrame.lookAt(np, np + Vector3.new(delta.X, 0, delta.Z))
 		end
-		updateGuardianModel(g, t, (troot and dist > 0.1) and "chase" or "idle")
+		local moving = dist > 0.3
+		updateGuardianModel(g, t, (troot and moving) and "chase" or (moving and "walk" or "idle"))
 		if target and best < 5.5 then
 			if fighting then
 				if t - g.lastHit >= C.GUARD_HIT_INTERVAL then

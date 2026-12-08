@@ -18,6 +18,7 @@ GAMES = {
         ("EggMain.server.lua", "Script", "EggMain", "ServerScriptService"),
         ("EggUI.client.lua", "LocalScript", "EggUI", "StarterPlayer.StarterPlayerScripts"),
         ("EggScenery.server.lua", "Script", "EggScenery", "ServerScriptService"),
+        ("GuardianAnim.client.lua", "LocalScript", "GuardianAnim", "StarterPlayer.StarterPlayerScripts"),
     ],
     "escape-the-avalanche": [
         ("Config.lua", "ModuleScript", "Config", "ReplicatedStorage"),
