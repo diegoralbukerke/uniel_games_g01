@@ -8,7 +8,7 @@ Atualização: 07/12/2026 (Brasília).
 |---|---|---|---|---|---|
 | 01 | [Kenzuro](nivel-01-kenzuro/guardiao/) | Produzida; upload não confirmado | Pendente — ZIP incorreto | Pendente | Pendente |
 | 02 | [Gorvath](nivel-02-gorvath/guardiao/) | Produzida; upload não confirmado | Recebido (FBX + 5 texturas) | Pendente | Pendente |
-| 03 | [Yukari](nivel-03-yukari/guardiao/) | Produzida; upload não confirmado | Pendente | Pendente | Pendente |
+| 03 | [Yukari](nivel-03-yukari/guardiao/) | Produzida; upload não confirmado | Recebido (FBX + 5 texturas) | Pendente | Pendente |
 | 04 | [Torgash](nivel-04-torgash/guardiao/) | Produzida; upload não confirmado | Pendente | Pendente | Pendente |
 | 05 | [Zaryon](nivel-05-zaryon/guardiao/) | Produzida; upload não confirmado | Pendente | Pendente | Pendente |
 | 06 | [Krozan](nivel-06-krozan/guardiao/) | A produzir | Pendente | Pendente | Pendente |
@@ -20,17 +20,15 @@ Atualização: 07/12/2026 (Brasília).
 
 ## Resumo do lançamento
 
-- Modelos 3D recebidos: **1/5 (20%)**.
+- Modelos 3D recebidos: **2/5 (40%)**.
 - Modelos binários confirmados no GitHub: **0/5**.
 - Modelos aprovados para produção no Roblox: **0/5**.
 
 ## Nível 01 — Kenzuro
-O ZIP identificado como Kenzuro contém quatro PNGs de Gorvath; nenhum FBX. Não utilizar esses arquivos como modelo de Kenzuro.
+O novo ZIP é idêntico ao anterior (SHA-256 `b8bd2d187a49e4a92961e9de7096ab195261864e17834ec8719ea2dd4e52fe07`) e contém quatro PNGs de Gorvath, sem FBX. Não utilizar como modelo de Kenzuro.
 
-## Nível 02 — Gorvath
-FBX binário e cinco texturas JPEG recebidos em ZIP íntegro. Destino: `nivel-02-gorvath/guardiao/modelo-3d/`. O upload binário ainda está pendente. Não há confirmação de rig, quantidade de triângulos, animação ou teste mobile.
+## Níveis 02 e 03 — Gorvath e Yukari
+Arquivos ZIP íntegros, cada um com FBX e cinco texturas JPEG (basecolor, normal, metallic, roughness, rm). O ZIP de Gorvath é idêntico ao anteriormente recebido. Os binários aguardam upload; rigging, otimização e testes mobile pendentes.
 
-## Convenção de armazenamento
-Cada nível utiliza `guardiao/modelo-3d/` para o FBX e texturas originais. O diretório `guardiao/` contém as concept arts e vistas. Futuramente, adicionar `ovo/` e `criaturas/evolucao-01/` a `evolucao-05/` para modelos próprios.
-
-Atualizar esta tabela somente após confirmar cada etapa: recebimento, versionamento, rig, otimização e teste de importação/execução em celular. Recebido não significa pronto para publicação.
+## Convenção
+Cada nível utiliza `guardiao/modelo-3d/` para o FBX e texturas originais. Atualizar a coluna de binários apenas após confirmar o upload. Recebido não significa pronto para publicação.
