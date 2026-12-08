@@ -236,6 +236,63 @@ local GUARD_MODELS = { "Kenzuro", "Gorvath", "Yukari" } -- guardiões das fases 
 local GUARD_HEIGHT = 13
 local GUARD_UP = CFrame.Angles(math.rad(90), 0, 0) -- os FBX dos guardiões vêm deitados (Z para cima)
 local GUARD_FACE = CFrame.Angles(0, 0, 0) -- ajuste para a frente do modelo olhar para o alvo
+-- Animações publicadas na Roblox (Tripo → Studio → Editor de Animação → Publicar)
+local GUARD_ANIMS = {
+	Kenzuro = { idle = 83718025991278, run = 133162440787594, attack = 81564974143962, defeat = 76041876638224 },
+}
+
+-- Carrega as animações do guardião no Animator do modelo
+local function setupAnims(gd, gm, ids)
+	local ctrl = gm:FindFirstChildWhichIsA("AnimationController", true) or gm:FindFirstChildWhichIsA("Humanoid", true)
+	if not ctrl then
+		ctrl = Instance.new("AnimationController")
+		ctrl.Parent = gm
+	end
+	local animator = ctrl:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = ctrl
+	end
+	local tracks = {}
+	for key, id in pairs(ids) do
+		local a = Instance.new("Animation")
+		a.AnimationId = "rbxassetid://" .. id
+		local ok, tr = pcall(function()
+			return animator:LoadAnimation(a)
+		end)
+		if ok and tr then
+			tr.Looped = (key == "idle" or key == "run")
+			if key == "attack" or key == "defeat" then
+				tr.Priority = Enum.AnimationPriority.Action
+			elseif key == "run" then
+				tr.Priority = Enum.AnimationPriority.Movement
+			else
+				tr.Priority = Enum.AnimationPriority.Idle
+			end
+			tracks[key] = tr
+		else
+			warn("Guardian anim failed:", key, tr)
+		end
+	end
+	if next(tracks) then
+		gd.tracks = tracks
+	end
+end
+
+-- Troca a animação contínua (parado / correndo)
+local function playLoop(g, key)
+	local tr = g.tracks and g.tracks[key]
+	if not tr or g.curLoop == key then
+		return
+	end
+	for k, other in pairs(g.tracks) do
+		if k ~= key and k ~= "attack" and other.IsPlaying then
+			other:Stop(0.2)
+		end
+	end
+	tr:Play(0.2)
+	g.curLoop = key
+end
 
 local function prepModel(name, height, anchored)
 	local src = arganModels and arganModels:FindFirstChild(name)
@@ -244,7 +301,7 @@ local function prepModel(name, height, anchored)
 	end
 	local m = src:Clone()
 	local s0 = m:GetExtentsSize()
-	m:ScaleTo(height / math.max(s0.Y, s0.Z))
+	m:ScaleTo(m:GetScale() * height / math.max(s0.Y, s0.Z))
 	for _, d in ipairs(m:GetDescendants()) do
 		if d:IsA("BasePart") then
 			d.Anchored = anchored
@@ -367,10 +424,17 @@ for b, biome in ipairs(C.Biomes) do
 	if gm then
 		local gd = guardians[b]
 		local frame = g.CFrame * CFrame.new(0, -g.Size.Y / 2, 0)
-		armsDown(gm)
+		local animIds = GUARD_ANIMS[GUARD_MODELS[b]]
+		if not animIds then
+			armsDown(gm) -- sem animação: tira da pose em T
+		end
 		gd.modelOffset = fitModel(gm, frame, GUARD_UP * GUARD_FACE)
 		gm.Parent = g
 		gd.model = gm
+		if animIds then
+			setupAnims(gd, gm, animIds)
+			playLoop(gd, "idle")
+		end
 		g.Transparency = 1
 		face.Transparency = 1
 		gLabel.Parent.StudsOffset = Vector3.new(0, GUARD_HEIGHT - 3, 0)
@@ -855,6 +919,34 @@ local function updateGuardianModel(g, t, mode)
 	end
 	local pcf = g.part.CFrame
 	local feet = pcf.Position - Vector3.new(0, g.part.Size.Y / 2, 0)
+	if g.tracks then
+		-- Guardião animado: as animações fazem o movimento, aqui só acompanha a posição
+		g.model:PivotTo(CFrame.new(feet) * (pcf - pcf.Position) * g.modelOffset)
+		if mode == "defeated" then
+			local d = g.tracks.defeat
+			if g.curLoop ~= "defeat" then
+				for _, tr in pairs(g.tracks) do
+					tr:Stop(0.1)
+				end
+				if d then
+					d:Play(0.1)
+				end
+				g.curLoop = "defeat"
+			elseif d and d.Length > 0 and d.TimePosition >= d.Length - 0.1 then
+				d:AdjustSpeed(0) -- fica caído no último quadro
+			end
+		else
+			playLoop(g, mode == "chase" and "run" or "idle")
+			if g.lungeUntil and t < g.lungeUntil and g.attackAnimAt ~= g.lungeUntil then
+				g.attackAnimAt = g.lungeUntil
+				local a = g.tracks.attack
+				if a then
+					a:Play(0.05, 1, 1.6)
+				end
+			end
+		end
+		return
+	end
 	local bob, tilt = math.sin(t * 2) * 0.15, 0
 	if mode == "defeated" then
 		bob, tilt = 0, 85
