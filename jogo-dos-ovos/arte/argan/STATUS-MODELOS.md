@@ -1,14 +1,14 @@
 # Controle de produção 3D — Argan
 
-Atualização: 07/12/2026, 23h40 (Brasília).
+Atualização: 07/12/2026, 23h58 (Brasília).
 
 **Lançamento: 5 níveis. Expansão: níveis 06–11.**
 
 | Nível | Guardião | Concept art no GitHub | Modelo 3D (FBX) no GitHub | Triângulos | Rig / animações | Importado no Roblox | Teste celular |
 |---|---|---|---|---|---|---|---|
-| 01 | [Kenzuro](nivel-01-kenzuro/guardiao/) | ✅ turnaround + frente/verso | ✅ | 14.772 | ✅ 65 ossos · 8 animações (com idle) | Pendente | Pendente |
-| 02 | [Gorvath](nivel-02-gorvath/guardiao/) | ⚠️ só vistas Tripo (frente/esq./dir./verso) | ✅ | 14.362 | ✅ 65 ossos · 8 animações (com idle) | Pendente | Pendente |
-| 03 | [Yukari](nivel-03-yukari/guardiao/) | ❌ | ✅ | 13.746 | ✅ 65 ossos · 7 animações (com idle) | Pendente | Pendente |
+| 01 | [Kenzuro](nivel-01-kenzuro/guardiao/) | ✅ turnaround + frente/verso | ✅ | 14.772 | ✅ 65 ossos · 8 animações (com idle) | ✅ Studio (preview) | Pendente |
+| 02 | [Gorvath](nivel-02-gorvath/guardiao/) | ⚠️ só vistas Tripo (frente/esq./dir./verso) | ✅ | 14.362 | ✅ 65 ossos · 8 animações (com idle) | ✅ Studio (preview) | Pendente |
+| 03 | [Yukari](nivel-03-yukari/guardiao/) | ❌ | ✅ | 13.746 | ✅ 65 ossos · 7 animações (com idle) | ✅ Studio (preview) | Pendente |
 | 04 | [Torgash](nivel-04-torgash/guardiao/) | ❌ | Pendente | — | — | — | — |
 | 05 | [Zaryon](nivel-05-zaryon/guardiao/) | ❌ | Pendente | — | — | — | — |
 | 06 | [Krozan](nivel-06-krozan/guardiao/) | A produzir | Pendente | — | — | — | — |
@@ -22,7 +22,7 @@ Atualização: 07/12/2026, 23h40 (Brasília).
 
 | Nível | Ovo | Concept art | Modelo 3D | Triângulos | Situação |
 |---|---|---|---|---|---|
-| 01 | [Ovo de Argan](nivel-01-kenzuro/ovo/) | ✅ | ✅ | 14.452 | ⚠️ Acima do alvo (~1.500–2.000); perdeu medalhão, borlas e flor |
+| 01 | [Ovo de Argan](nivel-01-kenzuro/ovo/) | ✅ | ✅ | 14.452 | ✅ No jogo (todos os ninhos e bases) · ⚠️ acima do alvo (~1.500–2.000); perdeu medalhão, borlas e flor |
 
 ## Resumo do lançamento (níveis 01–05)
 
@@ -35,7 +35,7 @@ Atualização: 07/12/2026, 23h40 (Brasília).
 1. **Torgash e Zaryon:** gerar os modelos 3D.
 2. **Concept arts:** subir `concept-art.png` de Gorvath, Yukari, Torgash e Zaryon.
 3. **Ovo de Argan:** refazer a retopologia (~1.500–2.000 triângulos) e, se possível, recuperar os detalhes da frente.
-4. **Roblox:** importar os FBX no Studio, conferir escala e animações, e testar no celular.
+4. **Roblox:** importados em 07/12/2026 no `Jogo dos Ovos v3.rbxl` (pasta `ReplicatedStorage.ArganModels`). Kenzuro, Gorvath e Yukari substituem os cubos das fases 1–3, em pé, com braços abaixados por código e movimento procedural (respirar, correr inclinado, investida, cair derrotado). O ovo substitui as esferas. **As animações da Tripo ainda não tocam**: o importador do Roblox traz só malha e esqueleto; é preciso importar cada animação pelo Editor de Animação e publicar. Falta também testar no celular.
 
 ## Observação sobre o ZIP "Guardiao_01 - Kenzuro"
 

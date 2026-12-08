@@ -228,6 +228,70 @@ local function insidePlot(plot, pos)
 	return math.abs(pos.X - PLOT_X) <= PLOT_SX / 2 and math.abs(pos.Z - plot.z) <= PLOT_SZ / 2
 end
 
+---------------------------------------------------------------- Modelos 3D (Reino de Argan)
+-- Modelos importados da Tripo ficam em ReplicatedStorage.ArganModels.
+-- Se um modelo não existir, o jogo usa a forma simples de antes.
+local arganModels = ReplicatedStorage:FindFirstChild("ArganModels")
+local GUARD_MODELS = { "Kenzuro", "Gorvath", "Yukari" } -- guardiões das fases 1, 2 e 3
+local GUARD_HEIGHT = 13
+local GUARD_UP = CFrame.Angles(math.rad(90), 0, 0) -- os FBX dos guardiões vêm deitados (Z para cima)
+local GUARD_FACE = CFrame.Angles(0, 0, 0) -- ajuste para a frente do modelo olhar para o alvo
+
+local function prepModel(name, height, anchored)
+	local src = arganModels and arganModels:FindFirstChild(name)
+	if not src then
+		return nil
+	end
+	local m = src:Clone()
+	local s0 = m:GetExtentsSize()
+	m:ScaleTo(height / math.max(s0.Y, s0.Z))
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored = anchored
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+			d.Massless = true
+		end
+	end
+	return m
+end
+
+-- Coloca o modelo de pé, centralizado e com a base em "feet"; devolve o deslocamento
+local function fitModel(m, frame, up)
+	m:PivotTo(frame * up)
+	local bb, size = m:GetBoundingBox()
+	local feet = frame.Position
+	m:PivotTo(m:GetPivot() + Vector3.new(feet.X - bb.Position.X, feet.Y - (bb.Position.Y - size.Y / 2), feet.Z - bb.Position.Z))
+	-- Malhas com esqueleto: a caixa da malha não bate com o visual; apoia o osso mais baixo (pés) no chão
+	local minY
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("Bone") then
+			local y = d.WorldPosition.Y
+			if not minY or y < minY then
+				minY = y
+			end
+		end
+	end
+	if minY then
+		m:PivotTo(m:GetPivot() + Vector3.new(0, feet.Y + 0.2 - minY, 0))
+	end
+	return frame:Inverse() * m:GetPivot()
+end
+
+-- Tira o personagem da pose em T: abaixa os braços (esqueleto Mixamo da Tripo)
+local function armsDown(m)
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("Bone") then
+			if d.Name == "mixamorig:LeftArm" then
+				d.CFrame = d.CFrame * CFrame.Angles(math.rad(65), 0, 0)
+			elseif d.Name == "mixamorig:RightArm" then
+				d.CFrame = d.CFrame * CFrame.Angles(math.rad(-65), 0, 0)
+			end
+		end
+	end
+end
+
 -- Biomas, ninhos e guardiões
 local nests = {}
 local guardians = {}
@@ -299,6 +363,26 @@ for b, biome in ipairs(C.Biomes) do
 		hp = st.hp, maxHp = st.hp, damage = st.damage, reward = st.reward,
 		hpGui = hpGui, hpFill = hpFill, lastHit = 0,
 	}
+	local gm = prepModel(GUARD_MODELS[b] or "", GUARD_HEIGHT, true)
+	if gm then
+		local gd = guardians[b]
+		local frame = g.CFrame * CFrame.new(0, -g.Size.Y / 2, 0)
+		armsDown(gm)
+		gd.modelOffset = fitModel(gm, frame, GUARD_UP * GUARD_FACE)
+		gm.Parent = g
+		gd.model = gm
+		g.Transparency = 1
+		face.Transparency = 1
+		gLabel.Parent.StudsOffset = Vector3.new(0, GUARD_HEIGHT - 3, 0)
+		hpGui.StudsOffset = Vector3.new(0, GUARD_HEIGHT - 4, 0)
+		local hl = Instance.new("Highlight")
+		hl.FillColor = Color3.new(1, 1, 1)
+		hl.FillTransparency = 1
+		hl.OutlineTransparency = 1
+		hl.DepthMode = Enum.HighlightDepthMode.Occluded
+		hl.Parent = gm
+		gd.flash = hl
+	end
 end
 
 ---------------------------------------------------------------- Ovos
@@ -314,9 +398,31 @@ local function makeEgg(t, size, cf, parent)
 		CanCollide = false,
 		Parent = parent,
 	})
-	local mesh = Instance.new("SpecialMesh")
-	mesh.MeshType = Enum.MeshType.Sphere
-	mesh.Parent = p
+	local em = prepModel("OvoArgan", p.Size.Y, false)
+	if em then
+		fitModel(em, p.CFrame * CFrame.new(0, -p.Size.Y / 2, 0), CFrame.new())
+		for _, d in ipairs(em:GetDescendants()) do
+			if d:IsA("BasePart") then
+				local w = Instance.new("WeldConstraint")
+				w.Part0 = p
+				w.Part1 = d
+				w.Parent = d
+			end
+		end
+		em.Parent = p
+		p.Transparency = 1
+		if special then
+			local light = Instance.new("PointLight")
+			light.Color = C.Rarities[info.rarity]
+			light.Range = 8
+			light.Brightness = 2
+			light.Parent = p
+		end
+	else
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = p
+	end
 	return p
 end
 
@@ -742,11 +848,32 @@ local function defeatGuardian(g, killer)
 	end
 end
 
+-- Movimento do modelo 3D: respira parado, quica e inclina correndo, avança ao atacar, cai derrotado
+local function updateGuardianModel(g, t, mode)
+	if not g.model then
+		return
+	end
+	local pcf = g.part.CFrame
+	local feet = pcf.Position - Vector3.new(0, g.part.Size.Y / 2, 0)
+	local bob, tilt = math.sin(t * 2) * 0.15, 0
+	if mode == "defeated" then
+		bob, tilt = 0, 85
+	elseif mode == "chase" then
+		bob, tilt = math.abs(math.sin(t * 9)) * 0.7, 10
+	end
+	if g.lungeUntil and t < g.lungeUntil then
+		tilt += 25
+	end
+	local frame = CFrame.new(feet + Vector3.new(0, bob, 0)) * (pcf - pcf.Position) * CFrame.Angles(math.rad(-tilt), 0, 0)
+	g.model:PivotTo(frame * g.modelOffset)
+end
+
 RunService.Heartbeat:Connect(function(dt)
 	local t = os.clock()
 	for b, g in ipairs(guardians) do
 		if g.defeatedUntil then
 			if t < g.defeatedUntil then
+				updateGuardianModel(g, t, "defeated")
 				continue
 			end
 			reviveGuardian(g)
@@ -798,11 +925,13 @@ RunService.Heartbeat:Connect(function(dt)
 			local np = pos + delta.Unit * step
 			g.part.CFrame = CFrame.lookAt(np, np + Vector3.new(delta.X, 0, delta.Z))
 		end
+		updateGuardianModel(g, t, (troot and dist > 0.1) and "chase" or "idle")
 		if target and best < 5.5 then
 			if fighting then
 				if t - g.lastHit >= C.GUARD_HIT_INTERVAL then
 					g.lastHit = t
 					thum:TakeDamage(g.damage)
+					g.lungeUntil = t + 0.25
 					local away = Vector3.new(troot.Position.X - pos.X, 0, troot.Position.Z - pos.Z)
 					if away.Magnitude > 0.1 then
 						troot.AssemblyLinearVelocity = away.Unit * 45 + Vector3.new(0, 20, 0)
@@ -899,6 +1028,12 @@ local function onSword(plr, tool)
 				g.aggroUntil = os.clock() + C.GUARD_AGGRO_TIME
 				setGuardHp(g, g.hp - w.damage)
 				g.part.Color = Color3.new(1, 1, 1)
+				if g.flash then
+					g.flash.FillTransparency = 0.35
+					task.delay(0.12, function()
+						g.flash.FillTransparency = 1
+					end)
+				end
 				task.delay(0.1, function()
 					if not g.defeatedUntil then
 						g.part.Color = GUARD_COLOR
