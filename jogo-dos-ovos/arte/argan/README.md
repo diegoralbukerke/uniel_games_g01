@@ -15,3 +15,7 @@ Arte dos onze guardiões. Lançamento inicial: níveis 01–05. Expansão futura
 - [11 — Drakyon — The Eternal Guardian (Dragão)](nivel-11-drakyon/guardiao/)
 
 As imagens serão adicionadas aos diretórios de cada guardião. Nenhum script do jogo é alterado por esta organização.
+
+## Produção 3D
+
+[Controle de modelos por nível](STATUS-MODELOS.md)
