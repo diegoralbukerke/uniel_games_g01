@@ -1,13 +1,13 @@
 # Controle de produção 3D — Argan
 
-Atualização: 07/12/2026, 23h30 (Brasília).
+Atualização: 07/12/2026, 23h40 (Brasília).
 
 **Lançamento: 5 níveis. Expansão: níveis 06–11.**
 
 | Nível | Guardião | Concept art no GitHub | Modelo 3D (FBX) no GitHub | Triângulos | Rig / animações | Importado no Roblox | Teste celular |
 |---|---|---|---|---|---|---|---|
-| 01 | [Kenzuro](nivel-01-kenzuro/guardiao/) | ✅ turnaround + frente/verso | ✅ | 14.772 | ✅ 65 ossos · 6 animações (sem idle) | Pendente | Pendente |
-| 02 | [Gorvath](nivel-02-gorvath/guardiao/) | ⚠️ só vistas Tripo (frente/esq./dir./verso) | ✅ | 14.362 | ✅ 65 ossos · 6 animações (sem idle) | Pendente | Pendente |
+| 01 | [Kenzuro](nivel-01-kenzuro/guardiao/) | ✅ turnaround + frente/verso | ✅ | 14.772 | ✅ 65 ossos · 8 animações (com idle) | Pendente | Pendente |
+| 02 | [Gorvath](nivel-02-gorvath/guardiao/) | ⚠️ só vistas Tripo (frente/esq./dir./verso) | ✅ | 14.362 | ✅ 65 ossos · 8 animações (com idle) | Pendente | Pendente |
 | 03 | [Yukari](nivel-03-yukari/guardiao/) | ❌ | ✅ | 13.746 | ✅ 65 ossos · 7 animações (com idle) | Pendente | Pendente |
 | 04 | [Torgash](nivel-04-torgash/guardiao/) | ❌ | Pendente | — | — | — | — |
 | 05 | [Zaryon](nivel-05-zaryon/guardiao/) | ❌ | Pendente | — | — | — | — |
@@ -27,16 +27,15 @@ Atualização: 07/12/2026, 23h30 (Brasília).
 ## Resumo do lançamento (níveis 01–05)
 
 - Modelos 3D no GitHub: **3/5 (60%)** — Kenzuro, Gorvath e Yukari.
-- Todos os três: ~14 mil triângulos, texturas 1024×1024, esqueleto Mixamo de 65 ossos e animações. Dentro do limite do Roblox (~20 mil triângulos por malha).
+- Todos os três: ~14 mil triângulos, texturas 1024×1024, esqueleto Mixamo de 65 ossos e animação parada (idle) + movimento + ataque + derrota. Dentro do limite do Roblox (~20 mil triângulos por malha).
 - Aprovados para produção no Roblox: **0/5** (falta importar e testar no Studio e no celular).
 
 ## Pendências
 
 1. **Torgash e Zaryon:** gerar os modelos 3D.
-2. **Kenzuro e Gorvath:** falta uma animação parada (idle) para o estado "dormindo/guardando".
-3. **Concept arts:** subir `concept-art.png` de Gorvath, Yukari, Torgash e Zaryon.
-4. **Ovo de Argan:** refazer a retopologia (~1.500–2.000 triângulos) e, se possível, recuperar os detalhes da frente.
-5. **Roblox:** importar os FBX no Studio, conferir escala e animações, e testar no celular.
+2. **Concept arts:** subir `concept-art.png` de Gorvath, Yukari, Torgash e Zaryon.
+3. **Ovo de Argan:** refazer a retopologia (~1.500–2.000 triângulos) e, se possível, recuperar os detalhes da frente.
+4. **Roblox:** importar os FBX no Studio, conferir escala e animações, e testar no celular.
 
 ## Observação sobre o ZIP "Guardiao_01 - Kenzuro"
 
