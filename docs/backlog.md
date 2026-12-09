@@ -55,3 +55,7 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 - Espadas desligadas nesta versão (`SWORDS_ENABLED = false`): guardiões não podem ser derrotados, botão Weapons escondido.
 - Velocidade: jogador começa no nível 1 (`START_SPEED`). Guardião da fase 1 (Kenzuro) no nível 50 (`guardLevel = 50`, mesma escala do jogador); placa mostra "Guardian speed: 50 — you need 51+".
 - Esteira: cada ganho solta um "+N 👟" subindo da cabeça.
+
+## Pendente para a próxima alteração
+
+- Trocar o ícone 👹 da mensagem "The guardian took the egg back!" (`EggMain`, função `caught`). Diego não gostou; escolher outro na próxima rodada.
