@@ -60,3 +60,4 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 
 - Trocar o ícone 👹 da mensagem "The guardian took the egg back!" (`EggMain`, função `caught`). Diego não gostou; escolher outro na próxima rodada.
 - Paredes laterais fechadas e altas, como na referência `docs/referencias/paredes-fechadas.png`: corredor com paredes sólidas dos dois lados (textura do bioma), borda verde no topo, sem ver o lado de fora; hoje as paredes são invisíveis com morrinhos baixos. O fundo do corredor mostra a próxima área (portal/arco).
+- Esteiras: 10 níveis visuais (Wood → Cosmic), cada nível multiplica o ganho de velocidade por 5× (×1, ×5, ×25, ×125, ×625, ×3.125, ×15.625, ×78.125, ×390.625, ×1.953.125). Arte sendo gerada a partir dos prompts de 08/12/2026.
