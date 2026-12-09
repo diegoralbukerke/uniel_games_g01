@@ -59,3 +59,4 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 ## Pendente para a próxima alteração
 
 - Trocar o ícone 👹 da mensagem "The guardian took the egg back!" (`EggMain`, função `caught`). Diego não gostou; escolher outro na próxima rodada.
+- Paredes laterais fechadas e altas, como na referência `docs/referencias/paredes-fechadas.png`: corredor com paredes sólidas dos dois lados (textura do bioma), borda verde no topo, sem ver o lado de fora; hoje as paredes são invisíveis com morrinhos baixos. O fundo do corredor mostra a próxima área (portal/arco).
