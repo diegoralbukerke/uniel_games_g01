@@ -107,29 +107,32 @@ C.Rarities = {
 	Mythic    = Color3.fromRGB(255, 70, 120),
 }
 
--- Biomas, do mais perto ao mais longe. guardSpeed define o desafio.
+-- Biomas, do mais perto ao mais longe. guardLevel = velocidade do guardião na mesma escala do
+-- jogador (precisa de guardLevel+1 para fugir). Calibrado por simulação (sim/guardioes.py) para
+-- ~8 h de jogo até o último bioma: 4 min, 10, 20, 35, 55, 85, 125, 180, 270 e 480 min.
+-- guardSpeed só é usado se guardLevel faltar.
 C.Biomes = {
 	{ name = "Meadow",      floor = Enum.Material.Grass,   color = Color3.fromRGB(110, 190, 90),  guardSpeed = 14, guardLevel = 50,
 	  eggs = { { id = "Chick", w = 60 }, { id = "Bunny", w = 30 }, { id = "Fox", w = 10 } } },
-	{ name = "Desert",    floor = Enum.Material.Sand,    color = Color3.fromRGB(230, 200, 130), guardSpeed = 20,
+	{ name = "Desert",    floor = Enum.Material.Sand,    color = Color3.fromRGB(230, 200, 130), guardSpeed = 20, guardLevel = 180,
 	  eggs = { { id = "Lizard", w = 60 }, { id = "Camel", w = 30 }, { id = "Scorpion", w = 10 } } },
-	{ name = "Jungle",      floor = Enum.Material.Grass,   color = Color3.fromRGB(40, 120, 45),   guardSpeed = 26,
+	{ name = "Jungle",      floor = Enum.Material.Grass,   color = Color3.fromRGB(40, 120, 45),   guardSpeed = 26, guardLevel = 11000,
 	  eggs = { { id = "Parrot", w = 60 }, { id = "Monkey", w = 30 }, { id = "Jaguar", w = 10 } } },
-	{ name = "Swamp",    floor = Enum.Material.Mud,     color = Color3.fromRGB(90, 85, 50),    guardSpeed = 32,
+	{ name = "Swamp",    floor = Enum.Material.Mud,     color = Color3.fromRGB(90, 85, 50),    guardSpeed = 32, guardLevel = 210000,
 	  eggs = { { id = "Frog", w = 60 }, { id = "Croc", w = 30 }, { id = "SwampSerpent", w = 10 } } },
-	{ name = "Ice",       floor = Enum.Material.Snow,    color = Color3.fromRGB(235, 245, 255), guardSpeed = 38,
+	{ name = "Ice",       floor = Enum.Material.Snow,    color = Color3.fromRGB(235, 245, 255), guardSpeed = 38, guardLevel = 1200000,
 	  eggs = { { id = "Seal", w = 60 }, { id = "ArcticFox", w = 30 }, { id = "SnowOwl", w = 10 } } },
-	{ name = "Crystal",    floor = Enum.Material.Glacier, color = Color3.fromRGB(175, 130, 235), guardSpeed = 44,
+	{ name = "Crystal",    floor = Enum.Material.Glacier, color = Color3.fromRGB(175, 130, 235), guardSpeed = 44, guardLevel = 4500000,
 	  eggs = { { id = "CrystalBat", w = 60 }, { id = "CrystalGolem", w = 30 }, { id = "PrismFox", w = 10 } } },
-	{ name = "Volcano",     floor = Enum.Material.Basalt,  color = Color3.fromRGB(70, 50, 50),    guardSpeed = 50,
+	{ name = "Volcano",     floor = Enum.Material.Basalt,  color = Color3.fromRGB(70, 50, 50),    guardSpeed = 50, guardLevel = 18000000,
 	  eggs = { { id = "MagmaTurtle", w = 60 }, { id = "EmberWolf", w = 30 }, { id = "FlameGriffin", w = 10 } } },
-	{ name = "Storm", floor = Enum.Material.Slate,   color = Color3.fromRGB(85, 90, 115),   guardSpeed = 57,
+	{ name = "Storm", floor = Enum.Material.Slate,   color = Color3.fromRGB(85, 90, 115),   guardSpeed = 57, guardLevel = 60000000,
 	  eggs = { { id = "ThunderBird", w = 60 }, { id = "ShockTiger", w = 30 }, { id = "StormDragon", w = 10 } } },
-	{ name = "Abyss",     floor = Enum.Material.Basalt,  color = Color3.fromRGB(25, 20, 40),    guardSpeed = 64,
+	{ name = "Abyss",     floor = Enum.Material.Basalt,  color = Color3.fromRGB(25, 20, 40),    guardSpeed = 64, guardLevel = 200000000,
 	  eggs = { { id = "ShadowSquid", w = 60 }, { id = "VoidSpider", w = 30 }, { id = "Leviathan", w = 10 } } },
-	{ name = "Celestial",  floor = Enum.Material.Marble,  color = Color3.fromRGB(255, 240, 200), guardSpeed = 72,
+	{ name = "Celestial",  floor = Enum.Material.Marble,  color = Color3.fromRGB(255, 240, 200), guardSpeed = 72, guardLevel = 780000000,
 	  eggs = { { id = "Pegasus", w = 60 }, { id = "Unicorn", w = 30 }, { id = "Phoenix", w = 10 } } },
-	{ name = "Cosmic",    floor = Enum.Material.Slate,   color = Color3.fromRGB(40, 30, 80),    guardSpeed = 80,
+	{ name = "Cosmic",    floor = Enum.Material.Slate,   color = Color3.fromRGB(40, 30, 80),    guardSpeed = 80, guardLevel = 4900000000,
 	  eggs = { { id = "StarJelly", w = 60 }, { id = "NebulaCat", w = 32 }, { id = "GalaxyWhale", w = 8 } } },
 }
 

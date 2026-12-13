@@ -61,3 +61,9 @@ Versão editável e atualizada: https://claude.ai/artifact/WHUDmirZRoDE5D4XbabGj
 - Trocar o ícone 👹 da mensagem "The guardian took the egg back!" (`EggMain`, função `caught`). Diego não gostou; escolher outro na próxima rodada.
 - Paredes laterais fechadas e altas, como na referência `docs/referencias/paredes-fechadas.png`: corredor com paredes sólidas dos dois lados (textura do bioma), borda verde no topo, sem ver o lado de fora; hoje as paredes são invisíveis com morrinhos baixos. O fundo do corredor mostra a próxima área (portal/arco).
 - Esteiras: 10 níveis visuais (Wood → Cosmic), cada nível multiplica o ganho de velocidade por 5× (×1, ×5, ×25, ×125, ×625, ×3.125, ×15.625, ×78.125, ×390.625, ×1.953.125). Arte sendo gerada a partir dos prompts de 08/12/2026.
+
+## Sprint 1.8 — velocidade dos guardiões (12/12/2026)
+
+- Todos os 11 guardiões agora usam `guardLevel` (mesma escala de velocidade do jogador; precisa de nível +1 para fugir): 50 · 180 · 11 mil · 210 mil · 1,2 mi · 4,5 mi · 18 mi · 60 mi · 200 mi · 780 mi · 4,9 bi.
+- Calibrado com simulação (`sim/guardioes.py`, jogador com ~75% de eficiência) para liberar os biomas em ~4, 10, 20, 35, 55, 85, 125, 180, 270 e 480 min (≈8 h até o último).
+- Atenção: se o multiplicador 5× por esteira entrar, recalcular os níveis.
