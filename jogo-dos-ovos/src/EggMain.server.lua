@@ -41,6 +41,7 @@ local UpgradeTread = remote("RemoteFunction", "UpgradeTread")
 local TreadStep = remote("RemoteEvent", "TreadStep")
 local SetSlow = remote("RemoteEvent", "SetSlow")
 local LockBase = remote("RemoteFunction", "LockBase")
+local ClaimGift = remote("RemoteFunction", "ClaimGift")
 local Notify = remote("RemoteEvent", "Notify")
 local StateEvent = remote("RemoteEvent", "State")
 local BuyWeapon = remote("RemoteFunction", "BuyWeapon")
@@ -241,7 +242,7 @@ end
 -- Modelos importados da Tripo ficam em ReplicatedStorage.ArganModels.
 -- Se um modelo não existir, o jogo usa a forma simples de antes.
 local arganModels = ReplicatedStorage:FindFirstChild("ArganModels")
-local GUARD_MODELS = { "Kenzuro", "Gorvath", "Yukari" } -- guardiões das fases 1, 2 e 3
+local GUARD_MODELS = { "Kenzuro", "Gorvath", "Yukari", "Torgash", "Zaryon" } -- guardiões das fases 1 a 5
 local GUARD_HEIGHT = 13
 local GUARD_UP = CFrame.Angles(math.rad(90), 0, 0) -- os FBX dos guardiões vêm deitados (Z para cima)
 local GUARD_FACE = CFrame.Angles(0, 0, 0) -- ajuste para a frente do modelo olhar para o alvo
@@ -384,7 +385,9 @@ for b, biome in ipairs(C.Biomes) do
 		hp = st.hp, maxHp = st.hp, damage = st.damage, reward = st.reward,
 		hpGui = hpGui, hpFill = hpFill, lastHit = 0,
 	}
-	local gm = prepModel(GUARD_MODELS[b] or "", GUARD_HEIGHT, true)
+	local gh = C.GuardHeight(b)
+	guardians[b].height = gh
+	local gm = prepModel(GUARD_MODELS[b] or "", gh, true)
 	if gm then
 		local gd = guardians[b]
 		local frame = g.CFrame * CFrame.new(0, -g.Size.Y / 2, 0)
@@ -405,8 +408,10 @@ for b, biome in ipairs(C.Biomes) do
 		end
 		g.Transparency = 1
 		face.Transparency = 1
-		gLabel.Parent.StudsOffset = Vector3.new(0, GUARD_HEIGHT - 3, 0)
-		hpGui.StudsOffset = Vector3.new(0, GUARD_HEIGHT - 4, 0)
+		gLabel.Parent.StudsOffset = Vector3.new(0, gh + 2, 0)
+		gLabel.Parent.MaxDistance = 200 + gh * 2
+		gLabel.Parent.Size = UDim2.new(10 + gh / 10, 0, 2 + gh / 50, 0)
+		hpGui.StudsOffset = Vector3.new(0, gh + 1, 0)
 		local hl = Instance.new("Highlight")
 		hl.FillColor = Color3.new(1, 1, 1)
 		hl.FillTransparency = 1
@@ -539,6 +544,20 @@ local function refresh(plr)
 	plr:SetAttribute("PenCount", #s.items)
 	plr:SetAttribute("Weapons", table.concat(s.data.Weapons, ","))
 	plr:SetAttribute("Equipped", s.data.Equipped)
+	plr:SetAttribute("Gifts", s.gifts or 0)
+	plr:SetAttribute("JoinedAt", s.joinedAt or 0)
+	plr:SetAttribute("BoostUntil", s.boostUntil or 0)
+	plr:SetAttribute("BoostMult", s.boostMult or 1)
+	plr:SetAttribute("Streak", s.data.Streak or 1)
+end
+
+-- Multiplicador da esteira: sequência diária (+10% por dia seguido) x boost dos presentes
+local function treadMult(s)
+	local m = 1 + math.min((s.data.Streak or 1) - 1, C.STREAK_MAX) * C.STREAK_BONUS
+	if (s.boostUntil or 0) > workspace:GetServerTimeNow() then
+		m *= s.boostMult or 1
+	end
+	return m
 end
 
 local function onBelt(s, root)
@@ -555,9 +574,7 @@ local function desiredWalk(s, root)
 		return C.TREAD_BELT_SPEED
 	end
 	local walk = C.WalkFromSpeed(s.data.Speed)
-	if s.slow then
-		walk = math.min(walk, C.SLOW_WALK)
-	end
+	-- (modo lento removido em 12/12/2026)
 	return walk
 end
 
@@ -577,6 +594,7 @@ end
 local treadFolder = arganModels and arganModels:FindFirstChild("Treadmills")
 local TREAD_LEN = 11 -- comprimento visual (a lona tem 10)
 local TREAD_ROT = CFrame.Angles(0, math.rad(90), 0) -- modelos da Tripo têm o painel em +Z; na base o painel fica em +X
+local TREAD_FWD = 2.5 -- empurra o modelo para a frente: o jogador corre mais atrás e não enfia a cabeça no painel
 
 local function setTreadModel(plot, idx, tier)
 	if not treadFolder then
@@ -612,7 +630,7 @@ local function setTreadModel(plot, idx, tier)
 	local bp = plot.belt.Position
 	m:PivotTo(CFrame.new(bp) * TREAD_ROT)
 	local cf, size = m:GetBoundingBox()
-	m:PivotTo(m:GetPivot() + Vector3.new(bp.X - cf.X, 1 - (cf.Y - size.Y / 2), bp.Z - cf.Z))
+	m:PivotTo(m:GetPivot() + Vector3.new(bp.X + TREAD_FWD - cf.X, 1 - (cf.Y - size.Y / 2), bp.Z - cf.Z))
 	-- Sobe a lona invisível até o piso do modelo (DeckFrac = altura do piso / altura do modelo),
 	-- senão o jogador "atravessa" a esteira
 	local frac = src:GetAttribute("DeckFrac") or 0.15
@@ -1054,7 +1072,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 		local moving = dist > 0.3
 		updateGuardianModel(g, t, (troot and moving) and "chase" or (moving and "walk" or "idle"))
-		if target and best < 5.5 then
+		if target and best < math.max(5.5, (g.height or 10) * 0.3) then
 			if fighting then
 				if t - g.lastHit >= C.GUARD_HIT_INTERVAL then
 					g.lastHit = t
@@ -1318,6 +1336,28 @@ local function onPlayerAdded(plr)
 	}
 	session[plr] = s
 
+	-- Sequência diária e presentes por tempo online
+	local today = math.floor(os.time() / 86400)
+	local newDay = data.LastDay ~= today
+	if newDay then
+		data.Streak = (data.LastDay == today - 1) and ((data.Streak or 0) + 1) or 1
+		data.LastDay = today
+	end
+	s.joinedAt = workspace:GetServerTimeNow()
+	s.gifts = 0
+	s.boostUntil = 0
+	s.boostMult = 1
+	task.delay(5, function()
+		if session[plr] then
+			local st = data.Streak or 1
+			if st > 1 then
+				notify(plr, ("🔥 Day %d streak! +%d%% treadmill gain"):format(st, math.min(st - 1, C.STREAK_MAX) * C.STREAK_BONUS * 100))
+			else
+				notify(plr, "🎁 Stay online to open free gifts! Come back tomorrow for a streak bonus.")
+			end
+		end
+	end)
+
 	if plot then
 		plot.owner = plr
 		plot.signLabel.Text = "🏠 Base of " .. plr.DisplayName
@@ -1534,9 +1574,39 @@ TreadStep.OnServerEvent:Connect(function(plr)
 		return
 	end
 	s.lastStep = t
-	s.data.Speed += C.TreadGain(s.data.TreadLvl)
+	s.data.Speed += math.max(1, math.floor(C.TreadGain(s.data.TreadLvl) * treadMult(s)))
 	refresh(plr)
 end)
+
+ClaimGift.OnServerInvoke = function(plr)
+	local s = session[plr]
+	if not s then
+		return false, ""
+	end
+	local n = (s.gifts or 0) + 1
+	local need = C.GIFT_TIMES[n]
+	if not need then
+		return false, "🎁 All gifts opened! Come back tomorrow to grow your streak 🔥"
+	end
+	local now = workspace:GetServerTimeNow()
+	if now - s.joinedAt < need - 1 then
+		return false, "🎁 Not ready yet — keep playing!"
+	end
+	s.gifts = n
+	local g = C.Gift(n)
+	local msg
+	if g.boost then
+		s.boostMult = math.max(g.boost, (s.boostUntil > now) and s.boostMult or 1)
+		s.boostUntil = math.max(s.boostUntil, now) + C.GIFT_BOOST_TIME
+		msg = ("🎁 %dx treadmill boost for %d min!"):format(g.boost, C.GIFT_BOOST_TIME / 60)
+	else
+		local amount = math.floor(math.max(100 * n, totalIncome(s) * g.money))
+		s.data.Money += amount
+		msg = ("🎁 +$%s!"):format(C.Format(amount))
+	end
+	refresh(plr)
+	return true, msg
+end
 
 SetSlow.OnServerEvent:Connect(function(plr, on)
 	local s = session[plr]

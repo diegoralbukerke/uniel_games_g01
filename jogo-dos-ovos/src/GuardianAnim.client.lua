@@ -88,6 +88,11 @@ local function setup(m)
 		if d and d.IsPlaying then
 			d:Stop(FADE)
 		end
+		-- sem animação de andar: usa a corrida mais devagar
+		local speed = 1
+		if key == "walk" and not tracks.walk and tracks.run then
+			key, speed = "run", 0.55
+		end
 		if not tracks[key] then
 			key = "idle"
 		end
@@ -95,6 +100,9 @@ local function setup(m)
 			local tr = tracks[k]
 			if tr then
 				tr:AdjustWeight(k == key and 1 or 0.001, FADE)
+				if k == key then
+					tr:AdjustSpeed(speed)
+				end
 			end
 		end
 	end

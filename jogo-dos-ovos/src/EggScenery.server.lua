@@ -437,6 +437,33 @@ for z = -Z1 - 40, Z1 + 40, 30 do
 	end
 end
 
+-- Paredes gigantes nas laterais (corredor fechado, como na referência docs/referencias/paredes-fechadas.png)
+local WALL_H = 90
+local GREEN = rgb(60, 200, 90)
+local function wallSeg(x0, len, color, mat)
+	local panels = math.max(1, math.floor(len / 20))
+	local pl = len / panels
+	for _, side in ipairs({ -1, 1 }) do
+		for i = 0, panels - 1 do
+			local c = (i % 2 == 0) and color or color:Lerp(Color3.new(0, 0, 0), 0.12)
+			P({
+				Name = "GiantWall",
+				Size = Vector3.new(pl, WALL_H, 4),
+				Position = Vector3.new(x0 + (i + 0.5) * pl, FLOOR + WALL_H / 2, side * (W / 2 + 2)),
+				Color = c,
+				Material = mat,
+			})
+		end
+		-- borda verde no topo e faixa verde no pé da parede
+		P({ Size = Vector3.new(len, 1.5, 6), Position = Vector3.new(x0 + len / 2, FLOOR + WALL_H + 0.75, side * (W / 2 + 2)), Color = GREEN, Material = Enum.Material.Grass })
+		P({ Size = Vector3.new(len, 0.6, 3), Position = Vector3.new(x0 + len / 2, FLOOR + 0.3, side * (W / 2 - 1.5)), Color = GREEN, Material = Enum.Material.Grass })
+	end
+end
+wallSeg(-100, 100, rgb(170, 170, 165), Enum.Material.Concrete) -- Free Zone
+for b, biome in ipairs(C.Biomes) do
+	wallSeg((b - 1) * BL, BL, biome.color:Lerp(Color3.new(0, 0, 0), 0.08), biome.floor)
+end
+
 -- Postes de luz entre as bases
 for i = 0, C.PLOT_COUNT do
 	local z = -90 + i * 30

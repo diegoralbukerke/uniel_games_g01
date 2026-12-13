@@ -10,6 +10,7 @@ local remotes = ReplicatedStorage:WaitForChild("EggRemotes")
 local UpgradeTread = remotes:WaitForChild("UpgradeTread")
 local TreadStep = remotes:WaitForChild("TreadStep")
 local SetSlow = remotes:WaitForChild("SetSlow")
+local ClaimGift = remotes:WaitForChild("ClaimGift")
 local LockBase = remotes:WaitForChild("LockBase")
 local Notify = remotes:WaitForChild("Notify")
 local StateEvent = remotes:WaitForChild("State")
@@ -73,7 +74,7 @@ end
 Notify.OnClientEvent:Connect(showToast)
 
 local panel = Instance.new("Frame")
-panel.Size = UDim2.new(0, 230, 0, 140)
+panel.Size = UDim2.new(0, 230, 0, 172)
 panel.Position = UDim2.new(0, 10, 0.3, 0)
 panel.BackgroundColor3 = Color3.fromRGB(25, 20, 45)
 panel.BackgroundTransparency = 0.3
@@ -97,7 +98,7 @@ local function line(order)
 		Text = "",
 	})
 end
-local moneyL, incomeL, speedL, carryL = line(1), line(2), line(3), line(4)
+local moneyL, incomeL, speedL, carryL, boostL = line(1), line(2), line(3), line(4), line(5)
 
 local bar = Instance.new("Frame")
 bar.Size = UDim2.new(0.9, 0, 0, 60)
@@ -133,6 +134,8 @@ end
 
 local speedB = button("", Color3.fromRGB(40, 150, 220), 1)
 local slowB = button("🐢 Slow mode: OFF", Color3.fromRGB(90, 110, 90), 5)
+slowB.Visible = false -- modo lento removido (12/12/2026)
+local giftB = button("🎁 Gift", Color3.fromRGB(230, 90, 160), 5)
 local lockB = button("🔒 Lock base", Color3.fromRGB(200, 60, 60), 2)
 local moneyB = button("💰 2x Money", Color3.fromRGB(220, 170, 20), 3)
 local hatchB = button("🐣 2x Hatch", Color3.fromRGB(120, 90, 200), 4)
@@ -322,8 +325,46 @@ speedB.MouseButton1Click:Connect(function()
 	local _, msg = UpgradeTread:InvokeServer()
 	showToast(msg)
 end)
-slowB.MouseButton1Click:Connect(function()
-	SetSlow:FireServer(player:GetAttribute("Slow") ~= true)
+giftB.MouseButton1Click:Connect(function()
+	local _, msg = ClaimGift:InvokeServer()
+	showToast(msg)
+end)
+
+-- Presentes por tempo online + boost ativo + sequência diária
+local function mmss(sec)
+	sec = math.max(0, math.ceil(sec))
+	return ("%d:%02d"):format(sec // 60, sec % 60)
+end
+task.spawn(function()
+	local pulse = false
+	while true do
+		local now = workspace:GetServerTimeNow()
+		local n = (player:GetAttribute("Gifts") or 0) + 1
+		local need = C.GIFT_TIMES[n]
+		if not need then
+			giftB.Text = "🎁 All gifts opened"
+			giftB.BackgroundColor3 = Color3.fromRGB(110, 90, 110)
+		else
+			local left = (player:GetAttribute("JoinedAt") or now) + need - now
+			if left <= 0 then
+				pulse = not pulse
+				giftB.Text = ("🎁 OPEN GIFT %d/%d!"):format(n, #C.GIFT_TIMES)
+				giftB.BackgroundColor3 = pulse and Color3.fromRGB(60, 200, 90) or Color3.fromRGB(40, 160, 70)
+			else
+				giftB.Text = ("🎁 Gift %d/%d in %s"):format(n, #C.GIFT_TIMES, mmss(left))
+				giftB.BackgroundColor3 = Color3.fromRGB(230, 90, 160)
+			end
+		end
+		local bu = player:GetAttribute("BoostUntil") or 0
+		local streak = player:GetAttribute("Streak") or 1
+		local parts = {}
+		if bu > now then
+			table.insert(parts, ("⚡ %dx %s"):format(player:GetAttribute("BoostMult") or 1, mmss(bu - now)))
+		end
+		table.insert(parts, ("🔥 Day %d"):format(streak))
+		boostL.Text = table.concat(parts, "  ")
+		task.wait(0.5)
+	end
 end)
 
 -- Esteira automática: ao subir na lona da própria base, o personagem corre sozinho.
@@ -385,14 +426,16 @@ RunService:BindToRenderStep("EggTreadRun", Enum.RenderPriority.Input.Value + 1, 
 		if on and os.clock() > reenterAt then
 			autoRun = true
 			exitB.Visible = true
-			local p = Vector3.new(belt.Position.X, root.Position.Y, belt.Position.Z)
+			local p = Vector3.new(belt.Position.X - 1, root.Position.Y, belt.Position.Z)
 			root.CFrame = CFrame.lookAt(p, p + Vector3.new(1, 0, 0))
 			showToast("🏃 Running on the treadmill! Jump to leave.")
 		end
 	elseif not on then
 		stopRun(false)
 	else
-		hum:Move(Vector3.new(1, 0, 0), false)
+		-- mantém o jogador perto do meio da lona (não encosta no painel)
+		local ahead = root.Position.X - (belt.Position.X - 1)
+		hum:Move(Vector3.new(math.clamp(1 - ahead * 0.4, 0.4, 1), 0, 0), false)
 	end
 end)
 

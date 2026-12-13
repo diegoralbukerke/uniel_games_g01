@@ -47,6 +47,17 @@ C.BAT_COOLDOWN = 1.5
 C.GUARD_WAKE_TIME = 0 -- corre atrás na hora em que o ovo é pego
 C.GUARD_CATCH_DAMAGE = 30   -- dano quando o guardião alcança quem leva o ovo
 C.GUARD_CATCH_PUSH = 130     -- força do arremesso (horizontal)
+
+-- Presentes por tempo de jogo (contados a partir da entrada no servidor) e sequência diária
+C.GIFT_TIMES = { 60, 180, 300, 600, 900, 1200, 1800, 2700, 3600 } -- segundos online
+C.GIFT_BOOST_TIME = 300   -- duração do boost de esteira (s)
+C.STREAK_BONUS = 0.1      -- +10% de ganho na esteira por dia seguido (máx. +100%)
+C.STREAK_MAX = 10
+-- Recompensa do presente n: dinheiro (múltiplo da renda) ou boost de esteira
+function C.Gift(n)
+	local boosts = { [2] = 2, [4] = 2, [6] = 3, [8] = 3, [9] = 5 }
+	return { boost = boosts[n], money = boosts[n] == nil and (60 + n * 30) or nil, last = n == #C.GIFT_TIMES }
+end
 C.SWORDS_ENABLED = false     -- nesta versão os guardiões não podem ser derrotados (sem espadas)
 
 -- Batalha: o guardião tem vida. Derrotado, fica atordoado e o ovo fica livre.
@@ -58,6 +69,7 @@ C.GUARD_DEFEAT_TIME = 25   -- segundos atordoado após derrotado
 -- Tocadas no cliente (GuardianAnim) para não piscar a pose em T.
 C.GuardAnims = {
 	Kenzuro = { idle = 81564974143962, walk = 82498610425351, run = 133162440787594, attack = 81564974143962, defeat = 76041876638224 },
+	Gorvath = { idle = 98628322841151, run = 85611359837780 },
 }
 C.GuardStats = { -- vida, dano por golpe e recompensa por fase
 	{ hp = 100,      damage = 8,  reward = 100 },
@@ -108,19 +120,19 @@ C.Rarities = {
 }
 
 -- Biomas, do mais perto ao mais longe. guardLevel = velocidade do guardião na mesma escala do
--- jogador (precisa de guardLevel+1 para fugir). Calibrado por simulação (sim/guardioes.py) para
--- ~8 h de jogo até o último bioma: 4 min, 10, 20, 35, 55, 85, 125, 180, 270 e 480 min.
+-- jogador (precisa de guardLevel+1 para fugir). Calibrado por simulação (sim/guardioes.py) com 5 fases
+-- ativas: ~15 s, 20 min, 75 min, 200 min e 480 min (8 h) até o último guardião.
 -- guardSpeed só é usado se guardLevel faltar.
 C.Biomes = {
 	{ name = "Meadow",      floor = Enum.Material.Grass,   color = Color3.fromRGB(110, 190, 90),  guardSpeed = 14, guardLevel = 50,
 	  eggs = { { id = "Chick", w = 60 }, { id = "Bunny", w = 30 }, { id = "Fox", w = 10 } } },
-	{ name = "Desert",    floor = Enum.Material.Sand,    color = Color3.fromRGB(230, 200, 130), guardSpeed = 20, guardLevel = 180,
+	{ name = "Desert",    floor = Enum.Material.Sand,    color = Color3.fromRGB(230, 200, 130), guardSpeed = 20, guardLevel = 110000,
 	  eggs = { { id = "Lizard", w = 60 }, { id = "Camel", w = 30 }, { id = "Scorpion", w = 10 } } },
-	{ name = "Jungle",      floor = Enum.Material.Grass,   color = Color3.fromRGB(40, 120, 45),   guardSpeed = 26, guardLevel = 11000,
+	{ name = "Jungle",      floor = Enum.Material.Grass,   color = Color3.fromRGB(40, 120, 45),   guardSpeed = 26, guardLevel = 2300000,
 	  eggs = { { id = "Parrot", w = 60 }, { id = "Monkey", w = 30 }, { id = "Jaguar", w = 10 } } },
-	{ name = "Swamp",    floor = Enum.Material.Mud,     color = Color3.fromRGB(90, 85, 50),    guardSpeed = 32, guardLevel = 210000,
+	{ name = "Swamp",    floor = Enum.Material.Mud,     color = Color3.fromRGB(90, 85, 50),    guardSpeed = 32, guardLevel = 20000000,
 	  eggs = { { id = "Frog", w = 60 }, { id = "Croc", w = 30 }, { id = "SwampSerpent", w = 10 } } },
-	{ name = "Ice",       floor = Enum.Material.Snow,    color = Color3.fromRGB(235, 245, 255), guardSpeed = 38, guardLevel = 1200000,
+	{ name = "Ice",       floor = Enum.Material.Snow,    color = Color3.fromRGB(235, 245, 255), guardSpeed = 38, guardLevel = 150000000,
 	  eggs = { { id = "Seal", w = 60 }, { id = "ArcticFox", w = 30 }, { id = "SnowOwl", w = 10 } } },
 	{ name = "Crystal",    floor = Enum.Material.Glacier, color = Color3.fromRGB(175, 130, 235), guardSpeed = 44, guardLevel = 4500000,
 	  eggs = { { id = "CrystalBat", w = 60 }, { id = "CrystalGolem", w = 30 }, { id = "PrismFox", w = 10 } } },
@@ -137,6 +149,20 @@ C.Biomes = {
 }
 
 -- Tipos de ovo/pet: renda por segundo e tempo para chocar
+-- Fases ativas = guardiões com modelo pronto (12/12/2026: Kenzuro, Gorvath, Yukari, Torgash, Zaryon).
+-- As fases seguintes ficam na lista para quando os próximos guardiões ficarem prontos.
+C.ACTIVE_BIOMES = 5
+while #C.Biomes > C.ACTIVE_BIOMES do
+	table.remove(C.Biomes)
+end
+
+-- Tamanho dos guardiões: cada fase é GUARD_SIZE_MULT vezes maior que a anterior
+C.GUARD_BASE_HEIGHT = 10
+C.GUARD_SIZE_MULT = 3
+function C.GuardHeight(b)
+	return C.GUARD_BASE_HEIGHT * C.GUARD_SIZE_MULT ^ (b - 1)
+end
+
 C.Eggs = {
 	Chick        = { name = "Chick",             rarity = "Common",    income = 2,       hatch = 15 },
 	Bunny        = { name = "Bunny",               rarity = "Uncommon",  income = 5,       hatch = 30 },
