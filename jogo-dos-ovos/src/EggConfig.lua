@@ -156,11 +156,12 @@ while #C.Biomes > C.ACTIVE_BIOMES do
 	table.remove(C.Biomes)
 end
 
--- Tamanho dos guardiões: cada fase é GUARD_SIZE_MULT vezes maior que a anterior
-C.GUARD_BASE_HEIGHT = 10
-C.GUARD_SIZE_MULT = 3
+-- Tamanho dos guardiões: cresce a cada fase até o último ter ~5 m (1 stud ≈ 0,28 m)
+C.GUARD_MIN_HEIGHT = 8   -- fase 1 ≈ 2,2 m
+C.GUARD_MAX_HEIGHT = 18  -- última fase ≈ 5 m
 function C.GuardHeight(b)
-	return C.GUARD_BASE_HEIGHT * C.GUARD_SIZE_MULT ^ (b - 1)
+	local n = math.max(1, C.ACTIVE_BIOMES - 1)
+	return C.GUARD_MIN_HEIGHT * (C.GUARD_MAX_HEIGHT / C.GUARD_MIN_HEIGHT) ^ ((b - 1) / n)
 end
 
 C.Eggs = {
