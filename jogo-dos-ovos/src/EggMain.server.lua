@@ -572,12 +572,80 @@ local function applySpeed(plr)
 	end
 end
 
+-- Esteiras 3D da Tripo: ReplicatedStorage.ArganModels.Treadmills.Tread1..TreadN (uma por faixa de 10 níveis).
+-- Faixas sem modelo próprio usam o último modelo com um contorno brilhante na cor da faixa.
+local treadFolder = arganModels and arganModels:FindFirstChild("Treadmills")
+local TREAD_LEN = 11 -- comprimento visual (a lona tem 10)
+local TREAD_ROT = CFrame.Angles(0, math.rad(90), 0) -- modelos da Tripo têm o painel em +Z; na base o painel fica em +X
+
+local function setTreadModel(plot, idx, tier)
+	if not treadFolder then
+		return false
+	end
+	local n, src = idx, nil
+	while n >= 1 and not src do
+		src = treadFolder:FindFirstChild("Tread" .. n)
+		if not src then
+			n -= 1
+		end
+	end
+	if not src then
+		return false
+	end
+	if plot.treadModelKey == idx then
+		return true
+	end
+	if plot.treadModel then
+		plot.treadModel:Destroy()
+	end
+	local m = src:Clone()
+	local s0 = m:GetExtentsSize()
+	m:ScaleTo(m:GetScale() * TREAD_LEN / math.max(s0.X, s0.Z))
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+		end
+	end
+	local bp = plot.belt.Position
+	m:PivotTo(CFrame.new(bp) * TREAD_ROT)
+	local cf, size = m:GetBoundingBox()
+	m:PivotTo(m:GetPivot() + Vector3.new(bp.X - cf.X, 1 - (cf.Y - size.Y / 2), bp.Z - cf.Z))
+	if idx > n then
+		local hl = Instance.new("Highlight")
+		hl.FillColor = tier.color
+		hl.FillTransparency = 0.75
+		hl.OutlineColor = tier.color
+		hl.DepthMode = Enum.HighlightDepthMode.Occluded
+		hl.Parent = m
+		local mp = m:FindFirstChildWhichIsA("BasePart", true)
+		if mp then
+			local light = Instance.new("PointLight")
+			light.Color = tier.color
+			light.Range = 14
+			light.Brightness = 2
+			light.Parent = mp
+		end
+	end
+	m.Name = "Treadmill3D"
+	m.Parent = plot.belt.Parent
+	plot.treadModel = m
+	plot.treadModelKey = idx
+	return true
+end
+
 local function updateTread(plot, s)
 	local lvl = s and s.data.TreadLvl or 1
 	local tier = C.TreadTier(lvl)
+	local idx = math.clamp(math.ceil(lvl / 10), 1, #C.TreadTiers)
+	local has3D = setTreadModel(plot, idx, tier)
 	for _, p in ipairs(plot.treadParts) do
 		p.Color = tier.color
+		p.Transparency = has3D and 1 or 0
 	end
+	plot.belt.Transparency = has3D and 1 or 0
 	plot.treadLabel.Text = ("%s Treadmill • Lv %d\n+%s/step"):format(tier.name, lvl, C.Format(C.TreadGain(lvl)))
 end
 

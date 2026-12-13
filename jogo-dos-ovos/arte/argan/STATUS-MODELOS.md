@@ -46,3 +46,18 @@ O ZIP com esse nome continha quatro vistas PNG de **Gorvath** (sem FBX). Elas fo
 Cada nível utiliza `guardiao/modelo-3d/` para o FBX e as texturas originais (pasta `.fbm` com o mesmo nome do FBX — não renomear um sem o outro). O diretório `guardiao/` contém as concept arts e vistas (`concept-art.png`, `frente.png`, `esquerda.png`, `direita.png`, `verso.png`). Ovos ficam em `ovo/`; futuramente, `criaturas/evolucao-01/` a `evolucao-05/`.
 
 Atualizar esta tabela somente após confirmar cada etapa: recebimento, versionamento, rig, otimização e teste de importação/execução em celular. Recebido não significa pronto para publicação.
+
+## Esteiras (12/12/2026)
+
+Referências 2D: `Downloads/esteira/UNIEL_Argan_Esteiras_01_a_10_Tripo` (PC do Diego). Modelos 3D da Tripo enviados pelo DCC Bridge para `ReplicatedStorage.ArganModels.Treadmills`:
+
+| Faixa (níveis) | Esteira | Modelo Tripo | No jogo |
+|---|---|---|---|
+| 1 (1–10) | 01 Improvisada | wooden cart (8193ceba) | ✅ `Tread1` |
+| 2 (11–20) | 02 Rústica | wooden bridge (fd378543) | ✅ `Tread2` |
+| 3 (21–30) | 03 Artesanal | wooden target catapult (b698bbee) | ✅ `Tread3` |
+| 4 (31–40) | 04 Básica | treadmill laranja/cinza (3d96b512) | ✅ `Tread4` |
+| 5 (41–50) | 05 Esportiva | futuristic treadmill (e9c0aef2) | ✅ `Tread5` |
+| 6–10 (51–100) | 06 Profissional … 10 Mítica | Pendente | usa `Tread5` com brilho na cor da faixa |
+
+Para adicionar as próximas: enviar pela Tripo e renomear para `Tread6`…`Tread10` dentro da pasta; o código pega sozinho.
