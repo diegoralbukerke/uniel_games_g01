@@ -613,6 +613,13 @@ local function setTreadModel(plot, idx, tier)
 	m:PivotTo(CFrame.new(bp) * TREAD_ROT)
 	local cf, size = m:GetBoundingBox()
 	m:PivotTo(m:GetPivot() + Vector3.new(bp.X - cf.X, 1 - (cf.Y - size.Y / 2), bp.Z - cf.Z))
+	-- Sobe a lona invisível até o piso do modelo (DeckFrac = altura do piso / altura do modelo),
+	-- senão o jogador "atravessa" a esteira
+	local frac = src:GetAttribute("DeckFrac") or 0.15
+	local deckY = 1 + frac * size.Y
+	local belt = plot.belt
+	belt.CFrame = CFrame.new(bp.X, deckY - belt.Size.Y / 2, bp.Z)
+	belt.AssemblyLinearVelocity = Vector3.new(-C.TREAD_BELT_SPEED, 0, 0)
 	if idx > n then
 		local hl = Instance.new("Highlight")
 		hl.FillColor = tier.color

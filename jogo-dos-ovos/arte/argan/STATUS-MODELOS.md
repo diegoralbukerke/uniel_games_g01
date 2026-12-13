@@ -53,11 +53,10 @@ Referências 2D: `Downloads/esteira/UNIEL_Argan_Esteiras_01_a_10_Tripo` (PC do D
 
 | Faixa (níveis) | Esteira | Modelo Tripo | No jogo |
 |---|---|---|---|
-| 1 (1–10) | 01 Improvisada | wooden cart (8193ceba) | ✅ `Tread1` |
-| 2 (11–20) | 02 Rústica | wooden bridge (fd378543) | ✅ `Tread2` |
-| 3 (21–30) | 03 Artesanal | wooden target catapult (b698bbee) | ✅ `Tread3` |
-| 4 (31–40) | 04 Básica | treadmill laranja/cinza (3d96b512) | ✅ `Tread4` |
-| 5 (41–50) | 05 Esportiva | futuristic treadmill (e9c0aef2) | ✅ `Tread5` |
-| 6–10 (51–100) | 06 Profissional … 10 Mítica | Pendente | usa `Tread5` com brilho na cor da faixa |
+| 1 (1–10) | 04 Básica | treadmill laranja/cinza (3d96b512) | ✅ `Tread1` |
+| 2 (11–20) | 05 Esportiva | futuristic treadmill (e9c0aef2) | ✅ `Tread2` |
+| 3–10 (21–100) | 06 Profissional … 10 Mítica | Pendente | usa `Tread2` com brilho na cor da faixa |
 
-Para adicionar as próximas: enviar pela Tripo e renomear para `Tread6`…`Tread10` dentro da pasta; o código pega sozinho.
+As três de madeira (01 Improvisada, 02 Rústica, 03 Artesanal) saíram do jogo por decisão do Diego (12/12): ficaram em `ArganModels.TreadmillsUnused`. Cada modelo tem o atributo `DeckFrac` (altura do piso ÷ altura do modelo, medida por raycast; ~0,235) para a lona invisível ficar na altura do piso.
+
+Para adicionar as próximas: enviar pela Tripo, renomear para `Tread3`…`Tread10` e definir `DeckFrac` dentro da pasta; o código pega sozinho.
