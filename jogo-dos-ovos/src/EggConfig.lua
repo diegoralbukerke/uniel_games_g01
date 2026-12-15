@@ -70,6 +70,8 @@ C.GUARD_DEFEAT_TIME = 25   -- segundos atordoado após derrotado
 C.GuardAnims = {
 	Kenzuro = { idle = 81564974143962, walk = 82498610425351, run = 133162440787594, attack = 81564974143962, defeat = 76041876638224 },
 	Gorvath = { idle = 98628322841151, run = 85611359837780 },
+	Torgash = { idle = 113367880434634, run = 100743839311497 },
+	Yukari = { idle = 109973716373268, run = 139527668321710 },
 }
 C.GuardStats = { -- vida, dano por golpe e recompensa por fase
 	{ hp = 100,      damage = 8,  reward = 100 },
